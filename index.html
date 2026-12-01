@@ -672,6 +672,8 @@ section.panel.folded > h2 { margin-bottom: 0; }
 .three { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 14px; }
 .drv-now .l { display: none; }
 .hd-h1 span { white-space: nowrap; }
+#pos-fund-title, #prem-title, #stable-title { font-size: 1.12rem; line-height: 1.25; }
+#pos-fund-title small, #prem-title small, #stable-title small { display: block; font: 400 .8rem var(--font); color: var(--ink-3); margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -818,9 +820,9 @@ section.panel.folded > h2 { margin-bottom: 0; }
       <div class="seg" id="pos-tabs" role="tablist"><button type="button" data-coin="BTC" class="on">BTC</button><button type="button" data-coin="ETH">ETH</button></div>
       <div class="stats" id="pos-stats"><p class="loading">Đang tải…</p></div>
       <div class="three">
-        <div><h3 id="pos-fund-title" data-tpl="Funding {s} (Bybit), khoảng 90 ngày">Funding BTC (Bybit), khoảng 90 ngày</h3><div class="chart" id="c-fund"></div><p class="note">Dương là phe long trả phí cho phe short; cột càng cao, đòn bẩy mua càng đông.</p></div>
-        <div><h3>Coinbase Premium BTC, 7 ngày</h3><div class="chart" id="c-prem"></div><p class="note" id="prem-note"></p></div>
-        <div><h3>Tổng stablecoin, 180 ngày</h3><div class="chart" id="c-stable"></div><p class="note" id="stable-note"></p></div>
+        <div><h3 id="pos-fund-title" data-tpl="Funding {s} (Bybit), khoảng 90 ngày">Funding BTC (Bybit), khoảng 90 ngày</h3><div class="chart" id="c-fund"></div><p class="note">Dương là phe long trả phí cho phe short. Cột đỏ: funding trong vùng nóng (hạng từ 85 trong 90 ngày), long đông, dễ bị thanh lý dây chuyền nếu giá giảm.</p></div>
+        <div><h3 id="prem-title">Coinbase Premium BTC, 7 ngày</h3><div class="chart" id="c-prem"></div><p class="note" id="prem-note"></p></div>
+        <div><h3 id="stable-title">Tổng stablecoin, 180 ngày</h3><div class="chart" id="c-stable"></div><p class="note" id="stable-note"></p></div>
       </div>
     </section>
     <section class="panel">
@@ -1452,23 +1454,25 @@ if (typeof module !== "undefined") module.exports = ENGINE;
   }
 
   /* ---------- vẽ biểu đồ ---------- */
-  function lineChart(el, { t, series, yfmt, H = 220, band, zero, bars, xfmt }) {
+  function lineChart(el, { t, series, yfmt, H = 220, band, zero, bars, xfmt, hot }) {
     const W = Math.max(320, Math.min(1400, (el && el.clientWidth) || 720)), L = 8, R = 62, Tp = 10, B = 24, n = t.length;
     if (!n) { el.innerHTML = ""; return; }
     const all = series.flatMap((s) => s.v.filter((x) => x != null)).concat(band ? band : []).concat(zero ? [0] : []);
     let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
-    const x = (i) => L + (n === 1 ? (W - L - R) / 2 : i / (n - 1) * (W - L - R)), y = (v) => Tp + (1 - (v - lo) / (hi - lo)) * (H - Tp - B);
+    const ins = bars ? Math.max(2, Math.min(40, (W - L - R) / n - 3)) / 2 + 4 : 0;
+    const x = (i) => L + ins + (n === 1 ? (W - L - R - 2 * ins) / 2 : i / (n - 1) * (W - L - R - 2 * ins)), y = (v) => Tp + (1 - (v - lo) / (hi - lo)) * (H - Tp - B);
     const raw = (hi - lo) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((s) => s >= raw);
     let g = "";
-    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${W - R + 6}" y="${y(v) + 4}" font-size="11" fill="var(--ink-3)" font-family="var(--mono)">${yfmt(v)}</text>`;
-    if (xfmt) { const every = Math.max(1, Math.ceil(n / 7)); t.forEach((ts, i) => { if (i % every === 0 || i === n - 1) g += `<text x="${x(i)}" y="${H - 7}" font-size="11" fill="var(--ink-3)" text-anchor="middle">${xfmt(ts)}</text>`; }); }
+    for (let v0 = Math.ceil(lo / step) * step; v0 <= hi; v0 += step) { const v = Math.abs(v0) < step * 1e-6 ? 0 : v0; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${W - R + 6}" y="${y(v) + 4}" font-size="11" fill="var(--ink-3)" font-family="var(--mono)">${yfmt(v)}</text>`; }
+    if (xfmt) { const every = Math.max(1, Math.ceil(n / Math.max(3, Math.min(7, Math.floor((W - L - R) / 90))))); t.forEach((ts, i) => { if ((i % every === 0 && (n - 1 - i >= every * .6 || i === n - 1)) || i === n - 1) g += `<text x="${x(i)}" y="${H - 7}" font-size="11" fill="var(--ink-3)" text-anchor="${i === 0 ? "start" : i === n - 1 ? "end" : "middle"}">${xfmt(ts)}</text>`; }); }
     else { let prev = -1; t.forEach((ts, i) => { const m = new Date(ts).getUTCMonth(); if (prev !== -1 && m !== prev) g += `<text x="${x(i)}" y="${H - 7}" font-size="11" fill="var(--ink-3)" text-anchor="middle">Th${m + 1}</text>`; prev = m; }); }
     if (band) g += `<rect x="${L}" y="${y(band[1])}" width="${W - L - R}" height="${y(band[0]) - y(band[1])}" fill="var(--neutral-bg)" opacity=".7"/>`;
+    if (hot != null && hot < hi) g += `<rect x="${L}" y="${Tp}" width="${W - L - R}" height="${Math.max(0, y(hot) - Tp)}" fill="var(--bad-bg)"/><line x1="${L}" x2="${W - R}" y1="${y(hot)}" y2="${y(hot)}" stroke="var(--bad)" stroke-dasharray="4 3"/><text x="${L + 4}" y="${Tp + 12}" font-size="11" fill="var(--bad)">vùng nóng: hạng ≥85 trong 90 ngày</text>`;
     if (zero) g += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink-3)"/>`;
     let marks = "";
     if (bars) {
       const bw = Math.max(2, Math.min(40, (W - L - R) / n - 3));
-      series[0].v.forEach((v, i) => { if (v == null) return; const y0 = y(0), y1 = y(v); marks += `<rect x="${x(i) - bw / 2}" y="${Math.min(y0, y1)}" width="${bw}" height="${Math.max(1, Math.abs(y1 - y0))}" fill="${v >= 0 ? "var(--good)" : "var(--bad)"}" rx="2"/>`; });
+      series[0].v.forEach((v, i) => { if (v == null) return; const y0 = y(0), y1 = y(v); marks += `<rect data-hot="${hot != null && v >= hot ? 1 : 0}" x="${x(i) - bw / 2}" y="${Math.min(y0, y1)}" width="${bw}" height="${Math.max(1, Math.abs(y1 - y0))}" fill="${hot != null ? (v >= hot ? "var(--bad)" : "var(--ink-3)") : v >= 0 ? "var(--good)" : "var(--bad)"}" rx="2"/>`; });
     } else {
       series.slice().reverse().forEach((s) => { let p = "", pen = false; s.v.forEach((v, i) => { if (v == null) { pen = false; return; } p += (pen ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); pen = true; }); marks += `<path d="${p}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round"/>`; if (n <= 40) s.v.forEach((v, i) => { if (v != null) marks += `<circle cx="${x(i)}" cy="${y(v)}" r="2.5" fill="${s.color}"/>`; }); });
       const s0 = series[0], li = n - 1; if (s0.v[li] != null) marks += `<circle cx="${x(li)}" cy="${y(s0.v[li])}" r="4.5" fill="${s0.color}" stroke="var(--panel)" stroke-width="2"/>`;
@@ -1654,23 +1658,33 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     if (BTCtop) { /* đã có */ } else if (AG && AG.oi && AG.oi.ch7 != null) out.push(["Open interest 7 ngày (tổng các sàn)", pct(AG.oi.ch7), usd(AG.oi.usd), cls(AG.oi.ch7)]);
     else if (D.oi && D.oi.length >= 8) { const o7 = (D.oi.at(-1).v / D.oi.at(-8).v - 1) * 100; out.push(["Open interest 7 ngày", pct(o7), num(D.oi.at(-1).v) + ` ${c} trên Bybit`, cls(o7)]); }
     if (D.ls && !BTCtop) out.push(["Tài khoản nhỏ lẻ đang long", num(D.ls.at(-1).buy * 100) + "%", "theo Bybit (chưa có số gộp)"]);
-    const pc = putCall(D); if (pc != null) out.push(["Put/call quyền chọn", num(pc, 2), "Deribit, theo vị thế mở"]);
+    const pc = putCall(D); if (BTCtop && pc != null && S.pcBTC !== pc) { S.pcBTC = pc; setTimeout(() => { try { tickerRender(); } catch (e) { /* bỏ qua */ } }, 0); } if (pc != null && !BTCtop) out.push(["Put/call quyền chọn", num(pc, 2), "Deribit, theo vị thế mở"]);
     const M = S.mkt;
     if (c === "BTC" && M && M.premium && !BTCtop) { const p = M.premium.avg24; out.push(["Coinbase Premium 24h", pct(p, 3), p >= 0.05 ? "người mua Mỹ đang trả giá cao hơn" : p <= -0.05 ? "người Mỹ đang bán mạnh hơn" : "cân bằng giữa Mỹ và quốc tế", p >= 0.05 ? "up" : p <= -0.05 ? "down" : ""]); }
     if (M && M.stable && !BTCtop) out.push(["Tổng stablecoin", usd(M.stable.total * 1e9), M.stable.ch30 != null ? `${pct(M.stable.ch30, 1)} trong 30 ngày` : "", cls(M.stable.ch30)]);
     $("pos-stats").innerHTML = out.length ? statBoxes(out) : BTCtop ? "" : `<div class="msg">Không lấy được dữ liệu phái sinh ${c}.</div>`;
-    if (AG && AG.funding && AG.funding.series && AG.funding.series.length > 5) lineChart($("c-fund"), { t: AG.funding.series.map((x) => x[0]), H: 150, bars: true, zero: true, yfmt: (v) => (v * 100).toFixed(3) + "%", series: [{ name: "Funding tổng các sàn", v: AG.funding.series.map((x) => x[1]), fmt: (v) => pct(v * 100, 4) }] });
-    else if (D.funding) lineChart($("c-fund"), { t: D.funding.map((x) => x.t), H: 150, bars: true, zero: true, yfmt: (v) => (v * 100).toFixed(3) + "%", series: [{ name: "Funding", v: D.funding.map((x) => x.v), fmt: (v) => pct(v * 100, 4) }] });
+    const fT = $("pos-fund-title");
+    if (AG && AG.funding && AG.funding.series && AG.funding.series.length > 5) {
+      const fv = AG.funding.series.map((x) => x[1]).filter((v) => v != null).sort((a, b) => a - b), p85 = fv[Math.floor(fv.length * .85)];
+      const pr = AG.funding.pct, hotN = AG.funding.series.slice(-21).filter((x) => x[1] >= p85).length;
+      if (fT) fT.innerHTML = `${pr >= 85 ? "Đòn bẩy mua nóng" : pr >= 60 ? "Đòn bẩy mua cao" : pr <= 15 ? "Phe short đông" : "Đòn bẩy bình thường"}: hạng ${vnN(pr)}/100<small>Funding BTC tổng các sàn, 90 ngày · ${hotN}/21 ngày gần nhất ở vùng nóng</small>`;
+      lineChart($("c-fund"), { t: AG.funding.series.map((x) => x[0]), H: 150, bars: true, zero: true, hot: p85, yfmt: (v) => vnN(v * 100, 3) + "%", series: [{ name: "Funding tổng các sàn", v: AG.funding.series.map((x) => x[1]), fmt: (v) => pct(v * 100, 4) }] });
+    }
+    else if (D.funding) lineChart($("c-fund"), { t: D.funding.map((x) => x.t), H: 150, bars: true, zero: true, yfmt: (v) => vnN(v * 100, 3) + "%", series: [{ name: "Funding", v: D.funding.map((x) => x.v), fmt: (v) => pct(v * 100, 4) }] });
     else $("c-fund").innerHTML = `<div class="msg">Không lấy được funding: ${esc(ef("funding"))}.</div>`;
     const dm = (ts) => new Intl.DateTimeFormat("vi-VN", { timeZone: TZ, day: "2-digit", month: "2-digit" }).format(new Date(ts));
     if (M && M.premium && M.premium.series && M.premium.series.length > 3) {
       const ps = M.premium.series;
-      lineChart($("c-prem"), { t: ps.map((p) => p[0]), H: 170, bars: true, zero: true, xfmt: dm, yfmt: (v) => num(v, 2) + "%", series: [{ name: "Premium", v: ps.map((p) => p[1]), fmt: (v) => pct(v, 3) }] });
+      const byD = new Map(); ps.forEach(([ts, v]) => { if (v == null) return; const k = new Date(ts + 7 * 3600e3).toISOString().slice(0, 10); const a = byD.get(k) || [0, 0, ts]; a[0] += v; a[1]++; byD.set(k, a); });
+      const dd = [...byD.entries()].sort().slice(-7).map(([k, a]) => [a[2], a[0] / a[1]]), nNeg = dd.filter((x) => x[1] < 0).length, nPos = dd.length - nNeg;
+      const pT = $("prem-title"); if (pT) pT.innerHTML = `${nNeg === dd.length ? `Người Mỹ bán ròng cả ${dd.length} ngày` : nPos === dd.length ? `Người Mỹ mua ròng cả ${dd.length} ngày` : `Người Mỹ ${nNeg > nPos ? "nghiêng bán" : "nghiêng mua"}: ${Math.max(nNeg, nPos)}/${dd.length} ngày`}<small>Coinbase Premium BTC, trung bình mỗi ngày</small>`;
+      lineChart($("c-prem"), { t: dd.map((p) => p[0]), H: 150, bars: true, zero: true, xfmt: dm, yfmt: (v) => vnN(v, 2) + "%", series: [{ name: "Premium TB ngày", v: dd.map((p) => p[1]), fmt: (v) => pct(v, 3) }] });
       $("prem-note").textContent = `Giá BTC/USD trên Coinbase so với BTC/USDT trên ${M.premium.ref}, mỗi giờ. Dương kéo dài: nhà đầu tư Mỹ và tổ chức đang mua mạnh hơn phần còn lại của thế giới. Trung bình 7 ngày ${pct(M.premium.avg7d, 3)}.`;
     } else { $("c-prem").innerHTML = `<div class="msg">${S.sv ? "Bộ thu thập chưa có Coinbase Premium; sẽ có sau lần chạy tới." : "Coinbase Premium do bộ thu thập trên GitHub tính."}</div>`; $("prem-note").textContent = ""; }
     if (M && M.stable && M.stable.series) {
-      const ss = M.stable.series;
-      lineChart($("c-stable"), { t: ss.map((p) => p[0]), H: 170, xfmt: dm, yfmt: (v) => Math.round(v) + " tỷ", series: [{ name: "Stablecoin", v: ss.map((p) => p[1]), color: "var(--s1)", fmt: (v) => num(v, 1) + " tỷ $" }] });
+      const ss = M.stable.series, sT = $("stable-title");
+      if (sT && M.stable.d30 != null) sT.innerHTML = `${M.stable.d30 >= 0 ? "Thêm" : "Rút"} ${vnN(Math.abs(M.stable.d30), 1)} tỷ $ trong 30 ngày<small>Tổng stablecoin, 180 ngày</small>`;
+      lineChart($("c-stable"), { t: ss.map((p) => p[0]), H: 150, xfmt: dm, yfmt: (v) => Math.round(v) + " tỷ", series: [{ name: "Stablecoin", v: ss.map((p) => p[1]), color: "var(--s1)", fmt: (v) => num(v, 1) + " tỷ $" }] });
       $("stable-note").textContent = `Tổng vốn hóa stablecoin (USDT, USDC…), theo DefiLlama. Tăng đều nghĩa là có thêm tiền đang chờ vào thị trường crypto${M.stable.d30 != null ? `; 30 ngày qua ${M.stable.d30 >= 0 ? "thêm" : "bớt"} ${num(Math.abs(M.stable.d30), 1)} tỷ $` : ""}.`;
     } else { $("c-stable").innerHTML = `<div class="msg">${S.sv ? "Bộ thu thập chưa có số liệu stablecoin." : "Số liệu stablecoin do bộ thu thập trên GitHub cung cấp."}</div>`; $("stable-note").textContent = ""; }
   }
@@ -3101,7 +3115,8 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     const links = p.querySelectorAll(".ti-toc a[data-sec]"); if (!links.length) return;
     const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--toc-top")) || 98) + 70;
     let cur = null; links.forEach((a) => { const x = document.getElementById(a.dataset.sec); if (x && x.getBoundingClientRect().top <= top) cur = a; });
-    links.forEach((a) => { const on = a === cur; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    links.forEach((a) => { const on = a === cur; const was = a.classList.contains("on"); a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+      if (on && !was) { const box = a.closest(".ti-sticky"); if (box) { const l = a.offsetLeft - box.offsetLeft, w = a.offsetWidth; if (l < box.scrollLeft || l + w > box.scrollLeft + box.clientWidth) box.scrollTo({ left: Math.max(0, l - 16), behavior: "smooth" }); } } });
   }, { passive: true });
   document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("a[data-sec]"); if (!a) return; e.preventDefault(); const x = document.getElementById(a.dataset.sec); if (x) { x.classList.remove("folded"); const h = x.querySelector("h2[aria-expanded]"); if (h) h.setAttribute("aria-expanded", "true"); x.scrollIntoView({ behavior: "smooth", block: "start" }); } });
   function ctxEvLine() {
@@ -3268,7 +3283,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
         P ? (() => { const v = P.avg7d != null ? P.avg7d : P.last; return box("Coinbase Premium · TB 7 ngày", `${vnN(v, 2)}%`, v < 0 ? "người Mỹ đang bán" : "người Mỹ đang mua", v < 0 ? "bad" : "good"); })() : "",
         ST ? box("Stablecoin 30 ngày", `${ST.ch30 > 0 ? "+" : ""}${vnN(ST.ch30, 1)}%`, `${vnN(ST.total, 1)} tỷ $`, ST.ch30 < 0 ? "bad" : "good") : "",
         F && F.pct != null ? box("Funding kỳ gần nhất", `hạng ${vnN(F.pct)}`, `${F.last != null ? (F.last * 100 > 0 ? "+" : "") + vnN(F.last * 100, 4) + "% · " : ""}${F.pct < 20 ? "đòn bẩy mua thấp" : F.pct > 80 ? "đòn bẩy mua cao" : "bình thường"} (90N)`, F.pct > 80 ? "bad" : F.pct < 20 ? "good" : "neutral") : "",
-        (() => { const AG = S.mkt && S.mkt.liq_agg; return AG && AG.oi && AG.oi.ch7 != null ? box("Open interest 7 ngày", `${AG.oi.ch7 > 0 ? "+" : ""}${vnN(AG.oi.ch7, 1)}%`, `${usdB(AG.oi.usd)} · tổng các sàn`, AG.oi.ch7 > 8 ? "warn" : "neutral") : ""; })(),
+        (() => { const AG = S.mkt && S.mkt.liq_agg; return AG && AG.oi && AG.oi.ch7 != null ? box("Open interest 7 ngày", `${AG.oi.ch7 > 0 ? "+" : ""}${vnN(AG.oi.ch7, 1)}%`, `${usdB(AG.oi.usd)} · tổng các sàn${S.pcBTC != null ? ` · put/call ${vnN(S.pcBTC, 2)}` : ""}`, AG.oi.ch7 > 8 ? "warn" : "neutral") : ""; })(),
         LS ? box("Long/short " + (LS.src || ""), `${vnN(LS.buy * 100)}% mua`, LS.buy > .6 ? "đám đông nghiêng mua" : LS.buy < .4 ? "đám đông nghiêng bán" : "cân bằng", LS.buy > .65 ? "warn" : "neutral") : ""].join("");
     }
   }
