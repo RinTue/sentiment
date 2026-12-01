@@ -107,6 +107,8 @@ def _neg_before(clause: str, pos: int) -> bool:
     return any(b in NEG for b in before)
 
 
+# Doanh nghiệp / quỹ mua thêm coin là tin tốt cho giá, dù mô hình AI hay chấm sai ("adds 48 bitcoin", "buys 1,195 BTC")
+CORP_BUY = re.compile(r"\b(adds?|buys?|bought|acquires?|acquired|purchases?|purchased|accumulates?|scoops? up)\b[^.!?]{0,40}?\b(bitcoin|btc|ether|eth|sol)\b", re.I)
 SIDE_PAIN = re.compile(r"\b(bears?|shorts?|short sellers|shorters|bulls?|longs?)\b[^.!?]{0,60}?\b(liquidat\w*|rekt|wrecked|squeezed|burned|burnt|wiped)", re.I)
 PAIN_WORDS = {"bear", "bears", "bull", "bulls", "liquidated", "liquidation", "liquidations", "rekt", "wrecked", "squeezed", "burned", "wiped"}
 
@@ -118,6 +120,8 @@ def lex_score(text: str) -> float:
     for e, w in EMOJI:
         if e in s:
             total += w
+    if CORP_BUY.search(s) and not re.search(r"\b(sells?|sold|dumps?)\b", s):
+        total += 2.0
     used = set()
     for clause in re.split(r"[,.;:!?\n]+|\bbut\b", s):
         # Ai bị thanh lý quyết định chiều: "bears got liquidated" là tốt cho giá, "longs rekt" là xấu
@@ -508,6 +512,8 @@ class Model:
 def hybrid(ai: float | None, lx: float) -> float:
     if ai is None:
         return lx
+    if lx >= 0.55 and ai < 0:   # từ điển thấy rõ tin mua vào mà AI chấm âm: tin từ điển
+        return lx * 0.8
     if abs(ai) < 0.35 and abs(lx) >= 0.5:
         return lx * 0.8
     return 0.7 * ai + 0.3 * lx
