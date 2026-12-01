@@ -2652,7 +2652,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
   function exLive() {
     const L = S.sv && S.sv.L, f = L && L.market && L.market.fng, fu = L && L.market && L.market.funding;
     const a = [];
-    if (f) a.push(`F&G ${f.value}`); if (fu && fu.pct != null) a.push(`funding hạng ${vnN(fu.pct)} trong 90 ngày`);
+    if (f) a.push(`F&G ${f.value}`); if (fu && fu.pct != null) a.push(`funding kỳ gần nhất hạng ${vnN(fu.pct)} trong 90 ngày`);
     return a.length ? ` <span class="note" style="margin:0">(hiện tại: ${a.join(", ")})</span>` : "";
   }
   function liveVal(it) {
@@ -2666,7 +2666,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     if (!E.active) return `<div class="ctx-sigh"><b>Dấu hiệu chốt lời (thoát hàng)</b></div>
       <p class="ex-off">Chưa áp dụng. Khung này chỉ dùng khi thị trường ở pha Hồi phục hoặc Hưng phấn; hiện đang ở pha <b>${esc(C.phase.name)}</b>.</p>
       <details class="ex-more"><summary>Xem 4 điều kiện (số chốt ngày ${ctxDate(C.asof)})</summary><ul>${E.cond.map((c) => `<li>${c.ok ? "●" : "○"} <b>${esc(c.name)}</b>: ${esc(c.now)}${/FOMO/.test(c.name) ? exLive() : ""}</li>`).join("")}</ul>
-      <p class="note" style="margin:6px 0 0">Funding ở đây xếp hạng trong <b>1 năm</b> theo số chốt cuối ngày; thanh trên cùng xếp hạng trong <b>90 ngày</b> theo số mới nhất, nên hai số có thể lệch nhiều. Ngưỡng FOMO là hạng từ 85 trong 1 năm.</p></details>`;
+      <p class="note" style="margin:6px 0 0">Hai số funding là hai cách đo khác nhau. Ở đây là <b>trung bình 7 ngày</b>, xếp hạng trong <b>1 năm</b> (chốt cuối ngày). Thanh trên cùng là funding <b>của kỳ gần nhất (8 giờ)</b>, xếp hạng trong <b>90 ngày</b>. Khi funding vừa tăng vọt vài kỳ, số tức thời có thể cao hơn nhiều so với trung bình 7 ngày. Ngưỡng FOMO dùng cách đo thứ nhất: hạng từ 85.</p></details>`;
     const lv = [["0 · Giữ", "var(--good)", "var(--good-bg)"], ["1 · Để ý", "var(--warn)", "var(--warn-bg)"], ["2+ · Chốt dần", "var(--bad)", "var(--bad-bg)"]];
     return `<div class="ctx-sigh"><b>Dấu hiệu chốt lời (thoát hàng)</b><div class="bar"><i style="width:${Math.max(3, E.k / 4 * 100)}%;background:${["var(--good)", "var(--warn)", "var(--bad)"][Math.min(E.k, 2)]}"></i></div><b>${E.k} / 4</b></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${lv.map((l, i) => `<span class="ctx-exlvl" style="color:${l[1]};background:${l[2]};${i === Math.min(E.k, 2) ? "outline:1.5px solid var(--ink)" : "opacity:.5"}">${l[0]}</span>`).join("")}
@@ -3005,8 +3005,8 @@ if (typeof module !== "undefined") module.exports = ENGINE;
         <div class="usd-say"><b>Đang ở nhóm “${esc(cur.name || "")}”.</b> ${cur.up_all != null ? `Từ 2015, ở nhóm này BTC cao hơn sau 90 ngày <b>${cur.up_all}%</b> số lần (trước 2022: ${cur.up_a}%, từ 2022: ${cur.up_b}%); bình thường là ${CTX.C.base90}%.` : ""}
           ${U.key === "dn3" ? " Đây là nhóm có bằng chứng mạnh nhất: đúng ở cả hai giai đoạn." : U.key === "up3" ? " Chiều USD tăng mạnh có bằng chứng yếu hơn: trước 2022 không xấu, từ 2022 mới xấu rõ." : ""}</div>
       </div>
-      <table class="ctx-tbl usd-tbl"><thead><tr><th rowspan="2">USD trong 3 tháng</th><th colspan="3">Số lần BTC cao hơn sau 90 ngày</th><th rowspan="2">Trung vị 90 ngày</th></tr><tr><th>2015–2021</th><th>2022–nay</th><th>Cả giai đoạn</th></tr></thead>
-      <tbody>${U.rows.map((r) => `<tr class="${r.key === U.key ? "on" : ""}"><td>${esc(r.name)}${r.key === U.key ? ` <span class="fl-pill tone-warn" style="min-width:0;margin-left:6px">hiện tại</span>` : ""}</td><td>${cell(r.up_a)}</td><td>${cell(r.up_b)}</td><td><b>${cell(r.up_all)}</b></td><td>${r.med == null ? "–" : (r.med > 0 ? "+" : "") + vnN(r.med, 1) + "%"}</td></tr>`).join("")}</tbody></table>
+      <div class="tbl-wrap"><table class="ctx-tbl usd-tbl"><thead><tr><th rowspan="2">USD trong 3 tháng</th><th colspan="3">Số lần BTC cao hơn sau 90 ngày</th><th rowspan="2">Trung vị 90 ngày</th></tr><tr><th>2015–2021</th><th>2022–nay</th><th>Cả giai đoạn</th></tr></thead>
+      <tbody>${U.rows.map((r) => `<tr class="${r.key === U.key ? "on" : ""}"><td>${esc(r.name)}${r.key === U.key ? ` <span class="fl-pill tone-warn" style="min-width:0;margin-left:6px">hiện tại</span>` : ""}</td><td>${cell(r.up_a)}</td><td>${cell(r.up_b)}</td><td><b>${cell(r.up_all)}</b></td><td>${r.med == null ? "–" : (r.med > 0 ? "+" : "") + vnN(r.med, 1) + "%"}</td></tr>`).join("")}</tbody></table></div>
       <p class="note">Chỉ số USD rộng của Fed (gần giống DXY nhưng gồm nhiều đồng tiền hơn). Các ngày liền nhau thuộc cùng một đợt, nên số đợt độc lập ở hai nhóm đầu–cuối chỉ khoảng 6–10: đủ để tham khảo, chưa chắc chắn. Telegram báo khi USD chuyển nhóm. Bảng tự tính lại mỗi ngày.</p>`;
   }
   /* ---------- Thay đổi so với hôm qua / 7 ngày (context.json → changes) ---------- */
@@ -3218,7 +3218,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     if (M && M.total) cells.push(["Vốn hoá crypto", vnN(M.total / 1e12, 2) + " nghìn tỷ $", ch(M.ch24)]);
     if (M && M.btc_dom) cells.push(["Tỷ trọng BTC", vnN(M.btc_dom, 1) + "%", ""]);
     if (L && L.market && L.market.fng) cells.push(["Fear & Greed", String(L.market.fng.value), `<span class="${L.market.fng.value < 25 ? "down" : L.market.fng.value > 75 ? "up" : ""}">${L.market.fng.value < 25 ? "Cực sợ" : L.market.fng.value < 45 ? "Sợ" : L.market.fng.value <= 55 ? "Trung tính" : L.market.fng.value <= 75 ? "Tham" : "Cực tham"}</span>`]);
-    if (L && L.market && L.market.funding && L.market.funding.pct != null) cells.push(["Funding 90N", `hạng ${vnN(L.market.funding.pct)}/100`, ""]);
+    if (L && L.market && L.market.funding && L.market.funding.pct != null) cells.push(["Funding kỳ gần nhất", `hạng ${vnN(L.market.funding.pct)}/100 (90N)`, ""]);
     for (const [k, n, inv] of [["spx", "S&P 500"], ["gold", "Vàng"], ["us10", "Lợi suất 10N"], ["usd", "USD", true]]) { const x = wi(k); if (x) cells.push([n, x.kind === "pt" ? vnN(x.val, 2) + "%" : vnN(x.val, x.val < 200 ? 2 : 0), x.kind === "pt" ? "" : ch(x.c1, inv)]); }
     if (!cells.length) return;
     const one = cells.map(([a, b, c]) => `<div class="tki"><span class="l">${a}</span><b>${b}</b>${c}</div>`).join("");
