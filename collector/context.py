@@ -269,6 +269,82 @@ def usd_block(X: pd.DataFrame, px: pd.Series) -> dict | None:
             "hist": {"t": [d.strftime("%Y-%m-%d") for d in s90.index], "v": [round(float(v), 2) for v in s90]}}
 
 
+# Thay đổi so với hôm qua / 7 ngày trước: chỉ báo điều gì vừa đổi trạng thái (không lặp lại những gì vẫn như cũ)
+ZONE = {"macro": ["thắt rất chặt", "thắt chặt", "trung tính", "nới lỏng", "rất thuận"],
+        "whale": ["bán mạnh", "đang bán", "chờ", "đang gom", "gom mạnh"],
+        "value": ["rất rẻ", "rẻ", "trung bình", "đắt", "rất đắt"]}
+
+
+def zone(v: float) -> int:
+    return min(4, max(0, int(v // 20)))
+
+
+def changes(S: pd.DataFrame, R: dict, P: pd.DataFrame, usd: dict | None, cur: dict) -> dict:
+    out = {}
+    try:
+        log = pd.read_csv(LOG, dtype=str) if os.path.exists(LOG) else None
+    except Exception:  # noqa: BLE001
+        log = None
+    for key, d in (("d1", 1), ("d7", 7)):
+        L = []
+        for g in GROUPS:
+            s = S[g].dropna()
+            if len(s) <= d:
+                continue
+            a, b = float(s.iloc[-1 - d]), float(s.iloc[-1])
+            za, zb = zone(a), zone(b)
+            good = (b > a) if g != "value" else (b < a)
+            if za != zb:
+                L.append({"txt": f"{NAMES[g].split(' /')[0]} chuyển từ “{ZONE[g][za]}” sang “{ZONE[g][zb]}” ({round(a)} → {round(b)})", "tone": "good" if good else "bad"})
+            elif abs(b - a) >= (4 if d == 1 else 8):
+                L.append({"txt": f"{NAMES[g].split(' /')[0]} {'tăng' if b > a else 'giảm'} {abs(round(b - a))} điểm ({round(a)} → {round(b)})", "tone": "good" if good else "bad"})
+        ph = P["ph"].dropna()
+        if len(ph) > d and ph.iloc[-1 - d] != ph.iloc[-1]:
+            L.append({"txt": f"Pha tâm lý đổi từ {PHASES[ph.iloc[-1 - d]][0]} sang {PHASES[ph.iloc[-1]][0]}", "tone": "neutral"})
+        for g, fs in GROUPS.items():
+            for f in fs:
+                r = R.get(f)
+                if r is None:
+                    continue
+                r = r.dropna()
+                if len(r) <= d:
+                    continue
+                a, b = float(r.iloc[-1 - d]), float(r.iloc[-1])
+                nm = ITEM[f][0].split(",")[0].split(" (")[0]
+                if g == "value":
+                    if a >= 20 > b:
+                        L.append({"txt": f"{nm} vào vùng rẻ nhất (hạng {round(b)})", "tone": "good"})
+                    elif a < 80 <= b:
+                        L.append({"txt": f"{nm} vào vùng đắt nhất (hạng {round(b)})", "tone": "bad"})
+                    continue
+                if a >= 20 > b:
+                    L.append({"txt": f"{nm} rơi vào vùng bất lợi nhất (hạng {round(b)}/100)", "tone": "bad"})
+                elif a < 80 <= b:
+                    L.append({"txt": f"{nm} lên vùng thuận lợi nhất (hạng {round(b)}/100)", "tone": "good"})
+                elif a < 20 <= b:
+                    L.append({"txt": f"{nm} thoát vùng bất lợi nhất (hạng {round(b)}/100)", "tone": "good"})
+                elif a >= 80 > b:
+                    L.append({"txt": f"{nm} rời vùng thuận lợi nhất (hạng {round(b)}/100)", "tone": "bad"})
+        if usd and usd.get("hist") and len(usd["hist"]["v"]) > d:
+            bk = lambda v: next(k for lo, hi, k, _ in USD_BINS if lo <= v < hi)  # noqa: E731
+            nm = {k: n for _, _, k, n in USD_BINS}
+            a, b = bk(usd["hist"]["v"][-1 - d]), bk(usd["hist"]["v"][-1])
+            if a != b:
+                L.append({"txt": f"Đô la Mỹ chuyển nhóm: {nm[a]} → {nm[b]}", "tone": "good" if b in ("dn3", "dn1") or (a in ("up3", "up1") and b == "flat") else "bad"})
+        if log is not None and len(log):
+            prev = log[log["asof"] < cur["asof"]]
+            if len(prev) >= d:
+                r = prev.iloc[-d]
+                if r["short"] != cur["horizons"]["short"]["label"]:
+                    L.append({"txt": f"Kết luận 1–3 tháng đổi: {r['short']} → {cur['horizons']['short']['label']}", "tone": "neutral"})
+                if r["long"] != cur["horizons"]["long"]["label"]:
+                    L.append({"txt": f"Kết luận 1–2 năm đổi: {r['long']} → {cur['horizons']['long']['label']}", "tone": "neutral"})
+                if str(r["n_up"]) != str(cur["n_ok"]):
+                    L.append({"txt": f"Dấu hiệu đảo chiều đi lên: {r['n_up']}/3 → {cur['n_ok']}/3", "tone": "good" if int(cur["n_ok"]) > int(r["n_up"]) else "bad"})
+        out[key] = L
+    return out
+
+
 def bucket(v: float) -> int:
     return min(4, max(0, int(v // 20)))
 
@@ -402,8 +478,13 @@ def run() -> dict:
 
     out = {"v": V, "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "asof": str(last.date()),
            "price": round(float(px.iloc[-1])), "price_date": str(px.index[-1].date()), "base90": base90,
-           "scores": sc, "phase": phase, "horizons": horizons, "signals": signals, "n_ok": sum(s["ok"] for s in signals), "exit": ex, "rot": rot, "usd": usd_block(X, px),
+           "scores": sc, "phase": phase, "horizons": horizons, "signals": signals, "n_ok": sum(s["ok"] for s in signals), "exit": ex, "rot": rot, "usd": (ub := usd_block(X, px)),
            "hist": hist, "phase_hist": phist, "runtime_sec": round(time.time() - t0, 1)}
+
+    try:
+        out["changes"] = changes(S, R, P, ub, out)
+    except Exception as e:  # noqa: BLE001
+        out["changes"] = {"err": str(e)[:120]}
 
     def clean(o):
         if isinstance(o, dict):
