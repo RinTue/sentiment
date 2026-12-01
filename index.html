@@ -669,6 +669,7 @@ section.panel.folded > h2 { margin-bottom: 0; }
 @media (max-width: 760px) { .hd-hero { grid-template-columns: 1fr; } .hd-hero > div:first-child { order: 2; } .hd-hero > div:last-child { order: 1; } .hd-dial { max-width: 260px; margin: 0 auto; }
   .hd-watch { grid-template-columns: 1fr; gap: 24px; padding: 20px 18px; } .hd-flow .hd-wind { columns: 1; } .hw-a { margin-left: 0; } }
 .hd-flow .hd-wind li { grid-template-columns: 24px minmax(120px, 170px) minmax(0, 1fr); }
+.three { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 14px; }
 </style>
 </head>
 <body>
@@ -814,8 +815,8 @@ section.panel.folded > h2 { margin-bottom: 0; }
       <h2>Tiền thật đang làm gì</h2>
       <div class="seg" id="pos-tabs" role="tablist"><button type="button" data-coin="BTC" class="on">BTC</button><button type="button" data-coin="ETH">ETH</button></div>
       <div class="stats" id="pos-stats"><p class="loading">Đang tải…</p></div>
-      <h3 id="pos-fund-title" data-tpl="Funding {s} (Bybit), khoảng 90 ngày">Funding BTC (Bybit), khoảng 90 ngày</h3><div class="chart" id="c-fund"></div>
-      <div class="two">
+      <div class="three">
+        <div><h3 id="pos-fund-title" data-tpl="Funding {s} (Bybit), khoảng 90 ngày">Funding BTC (Bybit), khoảng 90 ngày</h3><div class="chart" id="c-fund"></div><p class="note">Dương là phe long trả phí cho phe short; cột càng cao, đòn bẩy mua càng đông.</p></div>
         <div><h3>Coinbase Premium BTC, 7 ngày</h3><div class="chart" id="c-prem"></div><p class="note" id="prem-note"></p></div>
         <div><h3>Tổng stablecoin, 180 ngày</h3><div class="chart" id="c-stable"></div><p class="note" id="stable-note"></p></div>
       </div>
@@ -1450,7 +1451,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
 
   /* ---------- vẽ biểu đồ ---------- */
   function lineChart(el, { t, series, yfmt, H = 220, band, zero, bars, xfmt }) {
-    const W = 720, L = 8, R = 62, Tp = 10, B = 24, n = t.length;
+    const W = Math.max(320, Math.min(1400, (el && el.clientWidth) || 720)), L = 8, R = 62, Tp = 10, B = 24, n = t.length;
     if (!n) { el.innerHTML = ""; return; }
     const all = series.flatMap((s) => s.v.filter((x) => x != null)).concat(band ? band : []).concat(zero ? [0] : []);
     let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
@@ -1637,7 +1638,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     document.querySelectorAll("#pos-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.coin === c));
     const AG = c === "BTC" && S.mkt && S.mkt.liq_agg ? S.mkt.liq_agg : null;   // số gộp các sàn (chỉ có cho BTC)
     ["pos-fund-title"].forEach((id) => { const el = $(id); el.textContent = el.dataset.tpl.replace("{c}", c === "BTC" ? "Bitcoin" : "Ethereum").replace("{s}", c); });
-    if (AG && AG.funding) $("pos-fund-title").textContent = "Funding BTC, tổng các sàn (bình quân theo open interest), 90 ngày";
+    if (AG && AG.funding) $("pos-fund-title").textContent = "Funding BTC tổng các sàn, 90 ngày";
     if (!D || D.loading) { $("pos-stats").innerHTML = `<p class="loading">Đang tải dữ liệu ${c}…</p>`; $("c-fund").innerHTML = ""; if (!D) loadEth(); return; }
     const ef = (...k) => k.filter((x) => (D.err || S.err)[x]).map((x) => SRC_NAME[x].replace("BTC", c) + ": " + (D.err || S.err)[x]).join("; ") || "thiếu dữ liệu";
     const out = [];
@@ -1656,8 +1657,8 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     if (c === "BTC" && M && M.premium && !BTCtop) { const p = M.premium.avg24; out.push(["Coinbase Premium 24h", pct(p, 3), p >= 0.05 ? "người mua Mỹ đang trả giá cao hơn" : p <= -0.05 ? "người Mỹ đang bán mạnh hơn" : "cân bằng giữa Mỹ và quốc tế", p >= 0.05 ? "up" : p <= -0.05 ? "down" : ""]); }
     if (M && M.stable && !BTCtop) out.push(["Tổng stablecoin", usd(M.stable.total * 1e9), M.stable.ch30 != null ? `${pct(M.stable.ch30, 1)} trong 30 ngày` : "", cls(M.stable.ch30)]);
     $("pos-stats").innerHTML = out.length ? statBoxes(out) : BTCtop ? "" : `<div class="msg">Không lấy được dữ liệu phái sinh ${c}.</div>`;
-    if (AG && AG.funding && AG.funding.series && AG.funding.series.length > 5) lineChart($("c-fund"), { t: AG.funding.series.map((x) => x[0]), H: 180, bars: true, zero: true, yfmt: (v) => (v * 100).toFixed(3) + "%", series: [{ name: "Funding tổng các sàn", v: AG.funding.series.map((x) => x[1]), fmt: (v) => pct(v * 100, 4) }] });
-    else if (D.funding) lineChart($("c-fund"), { t: D.funding.map((x) => x.t), H: 180, bars: true, zero: true, yfmt: (v) => (v * 100).toFixed(3) + "%", series: [{ name: "Funding", v: D.funding.map((x) => x.v), fmt: (v) => pct(v * 100, 4) }] });
+    if (AG && AG.funding && AG.funding.series && AG.funding.series.length > 5) lineChart($("c-fund"), { t: AG.funding.series.map((x) => x[0]), H: 150, bars: true, zero: true, yfmt: (v) => (v * 100).toFixed(3) + "%", series: [{ name: "Funding tổng các sàn", v: AG.funding.series.map((x) => x[1]), fmt: (v) => pct(v * 100, 4) }] });
+    else if (D.funding) lineChart($("c-fund"), { t: D.funding.map((x) => x.t), H: 150, bars: true, zero: true, yfmt: (v) => (v * 100).toFixed(3) + "%", series: [{ name: "Funding", v: D.funding.map((x) => x.v), fmt: (v) => pct(v * 100, 4) }] });
     else $("c-fund").innerHTML = `<div class="msg">Không lấy được funding: ${esc(ef("funding"))}.</div>`;
     const dm = (ts) => new Intl.DateTimeFormat("vi-VN", { timeZone: TZ, day: "2-digit", month: "2-digit" }).format(new Date(ts));
     if (M && M.premium && M.premium.series && M.premium.series.length > 3) {
