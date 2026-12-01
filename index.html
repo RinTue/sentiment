@@ -472,7 +472,7 @@ header.top .sub { font-size: .76rem; }
 .fl-row > b { text-align: right; }
 .fl-bar { position: relative; height: 10px; background: var(--panel-2); border-radius: 3px; }
 .fl-bar::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--ink-3); }
-.fl-bar i { position: absolute; top: 0; bottom: 0; border-radius: 2px; } .fl-bar i.u { background: var(--good); } .fl-bar i.d { background: var(--bad); }
+.fl-bar i { position: absolute; top: 0; bottom: 0; border-radius: 2px; } .fl-bar i.u { background: var(--good); } .fl-bar i.d { background: var(--bad); } .fl-bar i.n { background: var(--ink-3); }
 .fl-io { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: .86rem; }
 .fl-back { margin-top: 0; padding: 10px 12px; border-radius: 4px; background: var(--panel-2); }
 .fl-chk { font-size: .84rem; padding: 3px 0; color: var(--ink-3); } .fl-chk.on { color: var(--good); font-weight: 600; }
@@ -632,7 +632,7 @@ section.panel > h2, .tabpanel > section > h2 { font-family: var(--cond); font-si
 .chg li { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--line); break-inside: avoid; font-size: .93rem; color: var(--ink); }
 .chg li i { font-style: normal; width: 14px; flex: none; } .chg li.tone-good i { color: var(--good); } .chg li.tone-bad i { color: var(--buoy); } .chg li.tone-neutral i { color: var(--ink-3); }
 .tab-intro { background: var(--panel); border-top: 4px solid var(--buoy); padding: 16px 24px; }
-.ti-sum { margin: 0 0 10px; font-size: 1rem; line-height: 1.6; color: var(--ink-2); max-width: 110ch; } .ti-sum b { color: var(--ink); }
+.ti-sum { margin: 0; font-size: 1rem; line-height: 1.6; color: var(--ink-2); max-width: 110ch; } .ti-sum b { color: var(--ink); }
 .ti-toc { display: flex; flex-wrap: wrap; gap: 6px 8px; }
 .ti-toc a { font: 600 .95rem var(--cond); color: var(--ink); text-decoration: none; padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-2); }
 .ti-toc a:hover { border-color: var(--ink); }
@@ -643,6 +643,10 @@ section.panel[data-fold] > h2::after { content: "Thu gọn ▴"; font: 500 .85re
 section.panel.folded > h2::after { content: "Mở ra ▾"; }
 section.panel.folded > h2 { margin-bottom: 0; }
 @media (max-width: 760px) { .chg { padding: 16px 18px; } .chg ul { columns: 1; } .tab-intro { padding: 14px 16px; } }
+.tab-intro { position: relative; }
+.ti-sticky { position: sticky; top: var(--toc-top, 98px); z-index: 6; background: var(--bg); padding: 8px 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.ti-sticky .ti-toc { flex-wrap: nowrap; } .ti-sticky .ti-toc a { white-space: nowrap; }
+.tabpanel > section.panel { scroll-margin-top: calc(var(--toc-top, 98px) + 56px); }
 </style>
 </head>
 <body>
@@ -2645,11 +2649,24 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     const [lx, ly] = pts[pts.length - 1].split(",");
     return `<svg viewBox="0 0 ${w} ${hgt}" width="100%" height="${hgt}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${w}" y1="${hgt / 2}" y2="${hgt / 2}" stroke="var(--line)" stroke-dasharray="3 3"/><polyline points="${pts.join(" ")}" fill="none" stroke="${col}" stroke-width="1.7" vector-effect="non-scaling-stroke"/><circle cx="${lx}" cy="${ly}" r="2.6" fill="${col}"/></svg>`;
   }
+  function exLive() {
+    const L = S.sv && S.sv.L, f = L && L.market && L.market.fng, fu = L && L.market && L.market.funding;
+    const a = [];
+    if (f) a.push(`F&G ${f.value}`); if (fu && fu.pct != null) a.push(`funding hạng ${vnN(fu.pct)} trong 90 ngày`);
+    return a.length ? ` <span class="note" style="margin:0">(hiện tại: ${a.join(", ")})</span>` : "";
+  }
+  function liveVal(it) {
+    const L = S.sv && S.sv.L, m = L && L.market;
+    if (it.key === "prem" && m && m.premium && m.premium.avg7d != null) return `${m.premium.avg7d > 0 ? "+" : ""}${vnN(m.premium.avg7d, 2)}%`;
+    if (it.key === "stable" && m && m.stable && m.stable.ch30 != null) return `${m.stable.ch30 > 0 ? "+" : ""}${vnN(m.stable.ch30, 1)}%`;
+    return it.val;
+  }
   function ctxExitCompact(C) {
     const E = C.exit; if (!E) return "";
     if (!E.active) return `<div class="ctx-sigh"><b>Dấu hiệu chốt lời (thoát hàng)</b></div>
       <p class="ex-off">Chưa áp dụng. Khung này chỉ dùng khi thị trường ở pha Hồi phục hoặc Hưng phấn; hiện đang ở pha <b>${esc(C.phase.name)}</b>.</p>
-      <details class="ex-more"><summary>Xem 4 điều kiện (số ngày ${ctxDate(C.asof)})</summary><ul>${E.cond.map((c) => `<li>${c.ok ? "●" : "○"} <b>${esc(c.name)}</b>: ${esc(c.now)}</li>`).join("")}</ul></details>`;
+      <details class="ex-more"><summary>Xem 4 điều kiện (số chốt ngày ${ctxDate(C.asof)})</summary><ul>${E.cond.map((c) => `<li>${c.ok ? "●" : "○"} <b>${esc(c.name)}</b>: ${esc(c.now)}${/FOMO/.test(c.name) ? exLive() : ""}</li>`).join("")}</ul>
+      <p class="note" style="margin:6px 0 0">Funding ở đây xếp hạng trong <b>1 năm</b> theo số chốt cuối ngày; thanh trên cùng xếp hạng trong <b>90 ngày</b> theo số mới nhất, nên hai số có thể lệch nhiều. Ngưỡng FOMO là hạng từ 85 trong 1 năm.</p></details>`;
     const lv = [["0 · Giữ", "var(--good)", "var(--good-bg)"], ["1 · Để ý", "var(--warn)", "var(--warn-bg)"], ["2+ · Chốt dần", "var(--bad)", "var(--bad-bg)"]];
     return `<div class="ctx-sigh"><b>Dấu hiệu chốt lời (thoát hàng)</b><div class="bar"><i style="width:${Math.max(3, E.k / 4 * 100)}%;background:${["var(--good)", "var(--warn)", "var(--bad)"][Math.min(E.k, 2)]}"></i></div><b>${E.k} / 4</b></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${lv.map((l, i) => `<span class="ctx-exlvl" style="color:${l[1]};background:${l[2]};${i === Math.min(E.k, 2) ? "outline:1.5px solid var(--ink)" : "opacity:.5"}">${l[0]}</span>`).join("")}
@@ -2710,7 +2727,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     return `<div class="ctx-card"><b>${esc(sc.name)}</b> <span class="note">· ${note}</span>
       <div class="tbl-wrap"><table class="ctx-tbl"><tr><th>Chỉ số</th><th class="num">Giá trị</th><th>${lab}</th></tr>
       ${sc.items.map((it) => { const r = it.rank, c = r == null ? "var(--z2)" : g === "value" ? (r < 34 ? "var(--good)" : r > 66 ? "var(--bad)" : "var(--z2)") : (r < 34 ? "var(--bad)" : r > 66 ? "var(--good)" : "var(--z2)");
-        return `<tr><td>${esc(it.name)}${it.tested ? '<span class="ctx-tag">kiểm chứng</span>' : ""}${it.stale ? `<span class="ctx-tag" style="background:var(--warn-bg);color:var(--warn)">cũ, từ ${ctxDate(it.asof)}</span>` : ""}</td><td class="num">${esc(it.val)}</td><td style="white-space:nowrap"><span class="ctx-rk"><i style="width:${r ?? 0}%;background:${c}"></i></span>${r ?? "–"}</td></tr>`; }).join("")}
+        return `<tr><td>${esc(it.name)}${it.tested ? '<span class="ctx-tag">kiểm chứng</span>' : ""}${it.stale ? `<span class="ctx-tag" style="background:var(--warn-bg);color:var(--warn)">cũ, từ ${ctxDate(it.asof)}</span>` : ""}</td><td class="num" data-live="${it.key}" data-raw="${esc(it.val)}">${esc(liveVal(it))}</td><td style="white-space:nowrap"><span class="ctx-rk"><i style="width:${r ?? 0}%;background:${c}"></i></span>${r ?? "–"}</td></tr>`; }).join("")}
       </table></div></div>`;
   }
   function ctxExit(C) {
@@ -3034,18 +3051,23 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       const panel = document.querySelector(`.tabpanel[data-panel="${t}"]`); if (!panel) continue;
       let box = panel.querySelector(":scope > .tab-intro");
       if (!box) { box = document.createElement("div"); box.className = "tab-intro"; panel.prepend(box); }
+      let nav = panel.querySelector(":scope > .ti-sticky");
+      if (!nav) { nav = document.createElement("div"); nav.className = "ti-sticky"; box.after(nav); }
       const secs = [...panel.querySelectorAll(":scope > section.panel:not([hidden])")].filter((x) => x.querySelector("h2"));
       secs.forEach((x, i) => { if (!x.id) x.id = `${t}-s${i}`; });
-      box.innerHTML = `${sum[t] ? `<p class="ti-sum">${sum[t]}</p>` : ""}<nav class="ti-toc" aria-label="Mục trong tab">${secs.map((x) => `<a href="#${x.id}" data-sec="${x.id}">${esc(x.querySelector("h2").innerText.split(":")[0])}</a>`).join("")}</nav>`;
+      box.innerHTML = sum[t] ? `<p class="ti-sum">${sum[t]}</p>` : "";
+      box.hidden = !sum[t];
+      nav.innerHTML = `<nav class="ti-toc" aria-label="Mục trong tab">${secs.map((x) => `<a href="#${x.id}" data-sec="${x.id}">${esc(x.querySelector("h2").innerText.split(":")[0])}</a>`).join("")}</nav>`;
+      const ab = $("appbar"); if (ab) document.documentElement.style.setProperty("--toc-top", ab.offsetHeight + "px");
       secs.forEach((x) => {
         const h = x.querySelector("h2");
-        if (FOLD.includes(h.innerText.trim()) && !x.dataset.fold) { x.dataset.fold = "1"; x.classList.add("folded"); h.setAttribute("role", "button"); h.tabIndex = 0;
-          const tog = () => { x.classList.toggle("folded"); window.dispatchEvent(new Event("resize")); };
+        if (FOLD.includes(h.innerText.trim()) && !x.dataset.fold) { x.dataset.fold = "1"; x.classList.add("folded"); h.setAttribute("role", "button"); h.tabIndex = 0; h.setAttribute("aria-expanded", "false");
+          const tog = () => { const f = x.classList.toggle("folded"); h.setAttribute("aria-expanded", String(!f)); window.dispatchEvent(new Event("resize")); };
           h.addEventListener("click", tog); h.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tog(); } }); }
       });
     }
   }
-  document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("a[data-sec]"); if (!a) return; e.preventDefault(); const x = document.getElementById(a.dataset.sec); if (x) { x.classList.remove("folded"); x.scrollIntoView({ behavior: "smooth", block: "start" }); } });
+  document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("a[data-sec]"); if (!a) return; e.preventDefault(); const x = document.getElementById(a.dataset.sec); if (x) { x.classList.remove("folded"); const h = x.querySelector("h2[aria-expanded]"); if (h) h.setAttribute("aria-expanded", "true"); x.scrollIntoView({ behavior: "smooth", block: "start" }); } });
   function ctxEvLine() {
     const D = CTX.mw || {}, M = D.mkt, W = D.world, Cc = D.cal || {}, C = CTX.C, L = S.sv && S.sv.L;
     const vnDay = (ms) => new Date(ms + 7 * 3600e3).toISOString().slice(0, 10), today = vnDay(Date.now());
@@ -3058,8 +3080,8 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       const hm = (x, sc, inv) => { if (x == null) return ""; const v = Math.max(-1, Math.min(1, x / sc)) * (inv ? -1 : 1); return `class="num ${v > 0 ? "hm-u" : "hm-d"}" style="--a:${(Math.abs(v) * .3).toFixed(2)};text-align:right"`; };
       const it = W && W.items ? W.items.filter((x) => ["spx", "ndx", "gold", "usd", "us10"].includes(x.key)) : [];
       wEl.innerHTML = `<div class="ctx-lbl">Thế giới · 7 ngày<span class="t">${W && W.items && W.items[0] ? "đến " + ctxDate(W.items[0].asof) : ""}</span></div>
-        ${W && W.head ? `<div style="margin:8px 0 6px"><span class="ctx-exlvl" style="color:${{ bad: "var(--bad)", warn: "var(--warn)", good: "var(--good)" }[W.tone] || "var(--ink-2)"};background:${{ bad: "var(--bad-bg)", warn: "var(--warn-bg)", good: "var(--good-bg)" }[W.tone] || "var(--neutral-bg)"}">${esc(W.head.split(":")[0])}</span></div>` : ""}
-        <table class="ctx-tbl ctx-hm">${it.map((x) => `<tr><td>${esc(x.name.split(" (")[0])}</td><td class="num">${x.kind === "pt" ? vnN(x.val, 2) + "%" : vnN(x.val, x.val < 200 ? 2 : 0)}</td><td ${hm(x.c7, x.kind === "pt" ? .3 : 8, ["usd", "us10"].includes(x.key))}>${x.c7 == null ? "–" : (x.c7 > 0 ? "+" : "") + vnN(x.c7, x.kind === "pt" ? 2 : 1) + (x.kind === "pt" ? " điểm %" : "%")}</td></tr>`).join("")}
+        ${W && W.head ? `<div style="margin:8px 0 6px"><span class="ctx-exlvl" style="color:${{ bad: "var(--bad)", warn: "var(--warn)", good: "var(--good)" }[W.tone] || "var(--ink-2)"};background:${{ bad: "var(--bad-bg)", warn: "var(--warn-bg)", good: "var(--good-bg)" }[W.tone] || "var(--neutral-bg)"}">${esc(W.head.split(/\s*\(/)[0])}</span></div>` : ""}
+        <table class="ctx-tbl ctx-hm">${it.map((x) => `<tr><td>${esc(x.name.split(" (")[0])}</td><td class="num">${x.kind === "pt" ? vnN(x.val, 2) + "%" : vnN(x.val, x.val < 200 ? 2 : 0)}</td><td ${x.key === "gold" ? 'class="num" style="text-align:right;color:var(--ink-2)"' : hm(x.c7, x.kind === "pt" ? .3 : 8, ["usd", "us10"].includes(x.key))}>${x.c7 == null ? "–" : (x.c7 > 0 ? "+" : "") + vnN(x.c7, x.kind === "pt" ? 2 : 1) + (x.kind === "pt" ? " điểm %" : "%")}</td></tr>`).join("")}
         ${M && M.ch7 != null ? `<tr><td><b>Crypto toàn thị trường</b></td><td class="num">${vnN(M.total / 1e12, 2)} nghìn tỷ $</td><td ${hm(M.ch7, 8)}>${(M.ch7 > 0 ? "+" : "") + vnN(M.ch7, 1)}%</td></tr>` : ""}</table>
         <p class="note">Chi tiết ở tab <a href="#macro">Vĩ mô &amp; lịch</a>.</p>`;
     }
@@ -3154,12 +3176,13 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     if (pv != null) back.push(["Người Mỹ mua lại (Coinbase dương)", pv > 0]);
     const nb = back.filter((r) => r[1]).length;
     // Chi tiết
-    const bar = (x, mx) => { const w = Math.min(50, Math.abs(x) / mx * 50); return `<span class="fl-bar"><i class="${x < 0 ? "d" : "u"}" style="${x < 0 ? "right:50%" : "left:50%"};width:${w}%"></i></span>`; };
-    const brow = (n, x, mx, s) => `<div class="fl-row"><span>${n}${s ? `<small>${s}</small>` : ""}</span>${bar(x, mx)}${mwPct(x)}</div>`;
+    const bar = (x, mx, imp) => { const w = Math.min(50, Math.abs(x) / mx * 50), c = imp === 0 ? "n" : x * (imp || 1) < 0 ? "d" : "u"; return `<span class="fl-bar"><i class="${c}" style="${x < 0 ? "right:50%" : "left:50%"};width:${w}%"></i></span>`; };
+    const impP = (x, imp) => x == null ? "–" : `<b class="${imp === 0 || x === 0 ? "tone-neutral" : x * (imp || 1) < 0 ? "tone-bad" : "tone-good"}">${x > 0 ? "+" : ""}${vnN(x, 1)}%</b>`;
+    const brow = (n, x, mx, s, imp) => `<div class="fl-row"><span>${n}${s ? `<small>${s}</small>` : ""}</span>${bar(x, mx, imp)}${impP(x, imp)}</div>`;
     const mk = [];
-    for (const [k, n] of [["spx", "Chứng khoán Mỹ (S&P 500)"], ["ndx", "Công nghệ Mỹ (Nasdaq)"], ["nikkei", "Chứng khoán Nhật"], ["gold", "Vàng"], ["oil", "Dầu"], ["usd", "Đô la Mỹ (USD)"]]) { const x = wi(k); if (x && x.c30 != null) mk.push([n, x.c30, ""]); }
-    if (y && y.c30 != null) mk.push(["Trái phiếu Mỹ 10 năm", -8 * y.c30, "ước tính từ lợi suất"]);
-    if (M && M.ch30 != null) mk.push(["Crypto (tổng vốn hoá)", M.ch30, ""]);
+    for (const [k, n, imp] of [["spx", "Chứng khoán Mỹ (S&P 500)", 1], ["ndx", "Công nghệ Mỹ (Nasdaq)", 1], ["nikkei", "Chứng khoán Nhật", 1], ["gold", "Vàng", 0], ["oil", "Dầu", 0], ["usd", "Đô la Mỹ (USD)", -1]]) { const x = wi(k); if (x && x.c30 != null) mk.push([n, x.c30, "", imp]); }
+    if (y && y.c30 != null) mk.push(["Trái phiếu Mỹ 10 năm", -8 * y.c30, "ước tính từ lợi suất; giá trái phiếu tăng = lợi suất giảm, có lợi cho BTC", 1]);
+    if (M && M.ch30 != null) mk.push(["Crypto (tổng vốn hoá)", M.ch30, "", 1]);
     mk.sort((p, q) => q[1] - p[1]);
     const inn = [];
     if (M && M.btc_c30 != null) inn.push(["Bitcoin", M.btc_c30]); if (M && M.alt_ch30 != null) inn.push(["Altcoin (gộp)", M.alt_ch30]);
@@ -3174,7 +3197,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       ${back.length ? `<p class="hd-back">Dòng vốn quay lại khi ${back.map((r) => `<b class="${r[1] ? "tone-good" : ""}">${r[1] ? "✓ " : ""}${/^[A-ZÀ-Ỹ]{2}/.test(r[0]) ? r[0] : r[0].charAt(0).toLowerCase() + r[0].slice(1)}</b>`).join(", ")}. ${nb ? `Đã có ${nb} trên ${back.length}.` : "Hiện chưa có dấu nào."}</p>` : ""}
       <details class="fl-more"><summary>Xem số liệu chi tiết: từng thị trường, 11 ngành chứng khoán Mỹ, từng nhóm coin</summary>
         <div class="fl-grid">
-          <div><h4>Giữa các thị trường · 30 ngày</h4>${mk.map((r) => brow(r[0], r[1], mx(mk), r[2])).join("")}</div>
+          <div><h4>Giữa các thị trường · 30 ngày</h4>${mk.map((r) => brow(r[0], r[1], mx(mk), r[2], r[3])).join("")}<p class="note">Màu theo tác động lên BTC: đô la tăng là đỏ; vàng, dầu xám vì không rõ chiều.</p></div>
           ${sec.length ? `<div><h4>11 ngành Mỹ so với S&amp;P 500</h4>${sec.map((r) => brow(r[0], r[1], mx(sec), r[2])).join("")}<p class="note">Dương = mạnh hơn thị trường chung. Phòng thủ mạnh hơn tấn công = tiền trốn rủi ro.</p></div>` : ""}
           <div><h4>Bên trong crypto · 30 ngày</h4>${inn.map((r) => brow(r[0], r[1], mx(inn))).join("")}${M && M.st_dom != null ? `<p class="note">Tỷ trọng stablecoin ${vnN(M.st_dom, 1)}% (30 ngày trước ${vnN(M.st_dom30, 1)}%).</p>` : ""}</div>
         </div>
@@ -3183,7 +3206,9 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       <p class="note">Hỗ trợ = có lợi cho giá BTC, Bất lợi = cản đà tăng, Chờ = tiền đang đứng ngoài, có thể quay lại sau. Mô tả tiền đã đi đâu, không phải dự báo.</p>`;
   }
   try { addEventListener("scroll", () => { const a = document.getElementById("appbar"); if (a) a.classList.toggle("sc", scrollY > 4); }, { passive: true }); } catch (e) {}
+  function liveFix() { document.querySelectorAll("td[data-live]").forEach((td) => { td.textContent = liveVal({ key: td.dataset.live, val: td.dataset.raw }); }); }
   function tickerRender() {
+    try { liveFix(); } catch (e) { /* bỏ qua */ }
     try { hdFng(); } catch (e) { /* bỏ qua */ }
     const el = $("tk"); if (!el) return;
     const L = S.sv && S.sv.L, M = CTX.mw && CTX.mw.mkt, W = CTX.mw && CTX.mw.world, wi = (k) => W && W.items ? W.items.find((x) => x.key === k) : null;

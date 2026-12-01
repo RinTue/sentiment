@@ -279,7 +279,7 @@ def zone(v: float) -> int:
     return min(4, max(0, int(v // 20)))
 
 
-def changes(S: pd.DataFrame, R: dict, P: pd.DataFrame, usd: dict | None, cur: dict) -> dict:
+def changes(S: pd.DataFrame, R: dict, P: pd.DataFrame, usd: dict | None, cur: dict, X: pd.DataFrame) -> dict:
     out = {}
     try:
         log = pd.read_csv(LOG, dtype=str) if os.path.exists(LOG) else None
@@ -310,21 +310,29 @@ def changes(S: pd.DataFrame, R: dict, P: pd.DataFrame, usd: dict | None, cur: di
                 if len(r) <= d:
                     continue
                 a, b = float(r.iloc[-1 - d]), float(r.iloc[-1])
-                nm = ITEM[f][0].split(",")[0].split(" (")[0]
+                full = ITEM[f][0]
+                nm = full.split(",")[0].split(" (")[0]
+                tf = (full.split(", ")[1] if ", " in full else "").split(" (")[0]
+                try:
+                    raw = X[f].ffill(limit=10).dropna()
+                    vtxt = vn(ITEM[f][1](float(raw.iloc[-1])))
+                except Exception:  # noqa: BLE001
+                    vtxt = ""
+                nm = f"{nm} ({tf + ': ' if tf else ''}{vtxt})" if vtxt else nm
                 if g == "value":
                     if a >= 20 > b:
-                        L.append({"txt": f"{nm} vào vùng rẻ nhất (hạng {round(b)})", "tone": "good"})
+                        L.append({"txt": f"{nm} vào vùng rẻ nhất (hạng {round(b)}/100 trong 4 năm)", "tone": "good"})
                     elif a < 80 <= b:
-                        L.append({"txt": f"{nm} vào vùng đắt nhất (hạng {round(b)})", "tone": "bad"})
+                        L.append({"txt": f"{nm} vào vùng đắt nhất (hạng {round(b)}/100 trong 4 năm)", "tone": "bad"})
                     continue
                 if a >= 20 > b:
-                    L.append({"txt": f"{nm} rơi vào vùng bất lợi nhất (hạng {round(b)}/100)", "tone": "bad"})
+                    L.append({"txt": f"{nm} rơi vào vùng bất lợi nhất cho BTC (hạng {round(b)}/100 trong 1 năm)", "tone": "bad"})
                 elif a < 80 <= b:
-                    L.append({"txt": f"{nm} lên vùng thuận lợi nhất (hạng {round(b)}/100)", "tone": "good"})
+                    L.append({"txt": f"{nm} lên vùng thuận lợi nhất cho BTC (hạng {round(b)}/100 trong 1 năm)", "tone": "good"})
                 elif a < 20 <= b:
-                    L.append({"txt": f"{nm} thoát vùng bất lợi nhất (hạng {round(b)}/100)", "tone": "good"})
+                    L.append({"txt": f"{nm} thoát vùng bất lợi nhất cho BTC (hạng {round(b)}/100 trong 1 năm)", "tone": "good"})
                 elif a >= 80 > b:
-                    L.append({"txt": f"{nm} rời vùng thuận lợi nhất (hạng {round(b)}/100)", "tone": "bad"})
+                    L.append({"txt": f"{nm} rời vùng thuận lợi nhất cho BTC (hạng {round(b)}/100 trong 1 năm)", "tone": "bad"})
         if usd and usd.get("hist") and len(usd["hist"]["v"]) > d:
             bk = lambda v: next(k for lo, hi, k, _ in USD_BINS if lo <= v < hi)  # noqa: E731
             nm = {k: n for _, _, k, n in USD_BINS}
@@ -482,7 +490,7 @@ def run() -> dict:
            "hist": hist, "phase_hist": phist, "runtime_sec": round(time.time() - t0, 1)}
 
     try:
-        out["changes"] = changes(S, R, P, ub, out)
+        out["changes"] = changes(S, R, P, ub, out, X)
     except Exception as e:  # noqa: BLE001
         out["changes"] = {"err": str(e)[:120]}
 
