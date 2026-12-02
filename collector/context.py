@@ -513,6 +513,13 @@ def run() -> dict:
            "scores": sc, "phase": phase, "horizons": horizons, "signals": signals, "n_ok": sum(s["ok"] for s in signals), "exit": ex, "rot": rot, "usd": (ub := usd_block(X, px)),
            "hist": hist, "phase_hist": phist, "runtime_sec": round(time.time() - t0, 1)}
 
+    import levels
+    for k, fn in (("levels", lambda: levels.cost_levels(X, px)), ("hash", lambda: levels.hash_ribbons(px)),
+                  ("track", lambda: levels.track(out, px, P, LOG, bucket))):
+        try:
+            out[k] = fn()
+        except Exception as e:  # noqa: BLE001
+            out[k] = {"err": str(e)[:160]}
     try:
         out["changes"] = changes(S, R, P, ub, out, X)
     except Exception as e:  # noqa: BLE001

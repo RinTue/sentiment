@@ -101,6 +101,23 @@ def run() -> dict:
     hi = max(v for t, v in B.items() if d - 365 * DAY <= t <= d)
     off = (B[d] / hi - 1) * 100
     out_ph[3]["late"] = bool(fl[3] and off >= -20)
+    # các lần pha 4 bật khi BTC gần đỉnh 1 năm: đỉnh sau bao lâu, rồi giảm bao nhiêu từ đỉnh (trong 180 ngày)
+    late = []
+    for e in out_ph[3]["ev"]:
+        t = int(datetime.strptime(e, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp())
+        if t not in B:
+            continue
+        h1 = max(v for tt, v in B.items() if t - 365 * DAY <= tt <= t)
+        if B[t] / h1 - 1 < -0.20:
+            continue
+        fut = [(k, B[t + k * DAY]) for k in range(0, 181) if t + k * DAY in B]
+        if len(fut) < 170:
+            late.append({"d": e, "open": True})
+            continue
+        kp, pk = max(fut, key=lambda x: x[1])
+        low = min(v for k, v in fut if k >= kp)
+        late.append({"d": e, "peak_days": kp, "drop": round((low / pk - 1) * 100)})
+    out_ph[3]["late_ev"] = late
     res = {"asof": ymd(d), "btc30": round(b, 1), "btc_off_hi": round(off, 1), "phases": out_ph, "hist": hist, "since": ymd(rows[0][0]),
            "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
     with open(OUT, "w", encoding="utf-8") as f:
