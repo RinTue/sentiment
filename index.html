@@ -2511,7 +2511,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
   const kUsd = (v) => v == null ? "–" : v >= 1000 ? num(v / 1000, v >= 1e5 ? 0 : 1) + "K $" : num(v, v < 10 ? 2 : 0) + " $";
   async function cyLoad() {
     CY.loaded = true;
-    try { const r = await fetch("data/cycles.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status); CY.J = await r.json(); try { tabIntros(); } catch (e) { /* bỏ qua */ } }
+    try { const r = await fetch("data/cycles.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status); CY.J = await r.json(); try { tabIntros(); ovFill(); } catch (e) { /* bỏ qua */ } }
     catch (e) { CY.err = e.message; }
     renderCycle();
   }
