@@ -2420,7 +2420,19 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     catch (e) { CY.err = e.message; }
     renderCycle();
   }
-  function cyModel(J, alt) {
+  // Nối giá hiện tại vào chuỗi giá đóng cửa: cycles.json chỉ có các ngày UTC đã đóng, nên thêm hôm nay (giờ Việt Nam) bằng giá mới nhất
+  function cyLive(J) {
+    const L = S.sv && S.sv.L, px = L && L.market && L.market.btc && L.market.btc.price;
+    if (!px) return J;
+    const t0 = Date.parse(J.start + "T00:00:00Z"), idx = Math.floor((Date.now() + 7 * 3600e3 - t0) / 864e5), n = J.close.length;
+    if (idx < n) return J;
+    const close = J.close.slice(), hi = (J.hi || []).slice(), lo = (J.lo || []).slice(), last = close[n - 1];
+    for (let i = n; i < idx; i++) { close.push(last); hi.push(null); lo.push(null); }
+    close.push(px); hi.push(null); lo.push(null); CY.live = true;
+    return { ...J, close, hi, lo };
+  }
+  function cyModel(J0, alt) {
+    const J = cyLive(J0);
     const t0 = Date.parse(J.start + "T00:00:00Z"), P = J.close, N = P.length, today = N - 1;
     const Hi = J.hi || [], Lo = J.lo || [], pHi = (i) => Hi[i] ?? P[i], pLo = (i) => Lo[i] ?? P[i];   // đáy/đỉnh theo giá thấp/cao nhất trong ngày
     const di = (s) => Math.round((Date.parse(s + "T00:00:00Z") - t0) / 864e5), ds = (i) => new Date(t0 + Math.round(i) * 864e5).toISOString().slice(0, 10);
@@ -2627,7 +2639,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       areaStyle: dash ? undefined : { color: color + "26", origin: "start" }, z: dash ? 2 : 3 });
     const yMax = Math.max(...pts.map((p) => p.coord[1])) + 0.45;
     CY.c2.setOption({
-      backgroundColor: PL.bg, animation: false, grid: { left: narrow ? 8 : 16, right: narrow ? 40 : 90, top: 34, bottom: 44 },
+      backgroundColor: PL.bg, animation: false, grid: { left: narrow ? 24 : 44, right: narrow ? 40 : 90, top: 34, bottom: 44 },
       tooltip: { trigger: "axis", confine: true, backgroundColor: PL.tip, borderColor: PL.line, textStyle: { color: PL.ink, fontSize: 12 },
         formatter: (ps) => { const p = ps.find((x) => x.value && x.value[1] != null && !x.seriesName.includes("dự phóng")); if (!p) return ""; const i = Math.round((p.value[0] - M.t0) / 864e5); if (i < 0 || i > today) return "";
           const c = [...cyc].reverse().find((x) => x.b <= i) || cyc[0], ph = i < c.h ? "Tích luỹ" : i <= c.p ? "Bùng nổ" : "Giảm giá"; return `<b>${d(i)}</b><br>Giá: <b>${kUsd(P[i])}</b><br>${c.name} · ${ph}`; } },
@@ -3359,6 +3371,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
   function liveFix() { document.querySelectorAll("td[data-live]").forEach((td) => { td.textContent = liveVal({ key: td.dataset.live, val: td.dataset.raw }); }); }
   function tickerRender() {
     try { liveFix(); } catch (e) { /* bỏ qua */ }
+    try { if (CY.J && !CY.live && S.sv && S.sv.L) renderCycle(); } catch (e) { /* bỏ qua */ }
     try { hdFng(); } catch (e) { /* bỏ qua */ }
     const el = $("tk"); if (!el) return;
     const L = S.sv && S.sv.L, M = CTX.mw && CTX.mw.mkt, W = CTX.mw && CTX.mw.world, wi = (k) => W && W.items ? W.items.find((x) => x.key === k) : null;
