@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02T03:07:52Z",
+ "updated": "2026-12-02T04:08:02Z",
  "test_from": "2019-01-01",
  "split": "2023-01-01",
  "groups_name": {
@@ -776,7 +776,7 @@
    "key": "funding",
    "group": "micro",
    "name": "Funding (7 ngày)",
-   "from": "2022-10-29",
+   "from": "2022-10-30",
    "now": 3e-05,
    "rho30_tr": null,
    "rho30_te": 0.01,
@@ -787,7 +787,7 @@
     "base": 53.1,
     "edge": 0.0,
     "skill": -0.6,
-    "acc_strong": 51.2,
+    "acc_strong": 51.1,
     "share_strong": 83
    },
    "rho90_tr": null,
@@ -809,7 +809,7 @@
    "key": "oi",
    "group": "micro",
    "name": "Open interest so với giá (mức đòn bẩy)",
-   "from": "2023-05-10",
+   "from": "2023-05-11",
    "now": 0.14532,
    "rho30_tr": null,
    "rho30_te": -0.119,
@@ -821,16 +821,16 @@
     "edge": -2.0,
     "skill": 1.3,
     "acc_strong": 48.9,
-    "share_strong": 32
+    "share_strong": 33
    },
    "rho90_tr": null,
-   "rho90_te": -0.262,
+   "rho90_te": -0.261,
    "wf90": {
     "n": 579,
     "from": "2025-02-01",
-    "acc": 43.0,
+    "acc": 43.2,
     "base": 47.5,
-    "edge": -4.5,
+    "edge": -4.3,
     "skill": 5.5,
     "acc_strong": 51.0,
     "share_strong": 70
@@ -842,7 +842,7 @@
    "key": "oi30",
    "group": "micro",
    "name": "Open interest thay đổi 30 ngày",
-   "from": "2022-11-22",
+   "from": "2022-11-23",
    "now": 0.05625,
    "rho30_tr": null,
    "rho30_te": 0.056,
@@ -853,7 +853,7 @@
     "base": 53.5,
     "edge": -0.9,
     "skill": -2.9,
-    "acc_strong": 49.3,
+    "acc_strong": 49.1,
     "share_strong": 52
    },
    "rho90_tr": null,
@@ -865,7 +865,7 @@
     "base": 48.8,
     "edge": -0.4,
     "skill": 0.8,
-    "acc_strong": 48.8,
+    "acc_strong": 48.7,
     "share_strong": 85
    },
    "pass": false,
@@ -875,7 +875,7 @@
    "key": "liq7",
    "group": "micro",
    "name": "Thanh lý 7 ngày: short so với long",
-   "from": "2022-10-21",
+   "from": "2022-10-22",
    "now": -0.35076,
    "rho30_tr": null,
    "rho30_te": 0.11,
@@ -885,7 +885,7 @@
     "acc": 54.0,
     "base": 53.1,
     "edge": 0.9,
-    "skill": 0.5,
+    "skill": 0.4,
     "acc_strong": 47.2,
     "share_strong": 50
    },
@@ -933,72 +933,6 @@
     "skill": -0.2,
     "acc_strong": 45.8,
     "share_strong": 45
-   },
-   "pass": false,
-   "short": false
-  },
-  {
-   "key": "spotperp",
-   "group": "micro",
-   "name": "Khối lượng spot so với hợp đồng vĩnh cửu (30 ngày)",
-   "from": "2019-10-12",
-   "now": -2.04729,
-   "rho30_tr": 0.057,
-   "rho30_te": 0.013,
-   "wf30": {
-    "n": 1980,
-    "from": "2021-06-01",
-    "acc": 49.6,
-    "base": 52.6,
-    "edge": -2.9,
-    "skill": -2.1,
-    "acc_strong": 45.7,
-    "share_strong": 12
-   },
-   "rho90_tr": 0.239,
-   "rho90_te": 0.113,
-   "wf90": {
-    "n": 1859,
-    "from": "2021-08-01",
-    "acc": 43.8,
-    "base": 52.3,
-    "edge": -8.5,
-    "skill": -10.9,
-    "acc_strong": 34.9,
-    "share_strong": 50
-   },
-   "pass": false,
-   "short": false
-  },
-  {
-   "key": "cvdgap",
-   "group": "micro",
-   "name": "Lệch pha: mua ròng spot − mua ròng phái sinh",
-   "from": "2019-10-12",
-   "now": -0.00818,
-   "rho30_tr": 0.045,
-   "rho30_te": -0.114,
-   "wf30": {
-    "n": 1980,
-    "from": "2021-06-01",
-    "acc": 51.2,
-    "base": 52.6,
-    "edge": -1.4,
-    "skill": -4.6,
-    "acc_strong": 42.2,
-    "share_strong": 28
-   },
-   "rho90_tr": 0.144,
-   "rho90_te": -0.387,
-   "wf90": {
-    "n": 1859,
-    "from": "2021-08-01",
-    "acc": 49.8,
-    "base": 52.3,
-    "edge": -2.5,
-    "skill": -16.1,
-    "acc_strong": 39.7,
-    "share_strong": 63
    },
    "pass": false,
    "short": false
@@ -1414,29 +1348,27 @@
     "oi30",
     "liq7",
     "spotnet",
-    "spotperp",
-    "cvdgap",
     "dvol"
    ],
    "wf30": {
     "n": 701,
     "from": "2024-12-01",
-    "acc": 45.9,
+    "acc": 43.2,
     "base": 49.2,
-    "edge": -3.3,
-    "skill": -18.7,
-    "acc_strong": 44.3,
-    "share_strong": 65
+    "edge": -6.0,
+    "skill": -12.4,
+    "acc_strong": 43.9,
+    "share_strong": 56
    },
    "wf90": {
     "n": 579,
     "from": "2025-02-01",
-    "acc": 34.4,
+    "acc": 42.0,
     "base": 47.5,
-    "edge": -13.1,
-    "skill": -66.1,
-    "acc_strong": 30.0,
-    "share_strong": 85
+    "edge": -5.5,
+    "skill": -28.1,
+    "acc_strong": 41.4,
+    "share_strong": 83
    }
   },
   "chain": {
@@ -1563,7 +1495,8 @@
   "base90": 57.5
  },
  "errors": {
+  "cz_perp": "HTTPSConnectionPool(host='api.coinalyze.net', port=443): Read timed out. (read timeout=20)",
   "coinmetrics_whales": "403 Client Error: Forbidden for url: https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=AdrBalNtv1KCnt&frequency=1d&start_time="
  },
- "runtime_sec": 82
+ "runtime_sec": 95
 }
