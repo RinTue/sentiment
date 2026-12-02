@@ -174,6 +174,51 @@ def summarize(days: list, funds: dict) -> dict:
             "cum": round(sum(flows) / 1e3, 2), "n_days": len(days)}
 
 
+SOSO_URL = "https://openapi.sosovalue.com/openapi/v1/etfs/summary-history"
+
+
+def soso(data: dict, now: float) -> None:
+    """TFTC chậm đăng: lấy tạm tổng dòng tiền phiên mới từ SoSoValue (cần SOSOVALUE_API_KEY trong GitHub Secrets).
+    Chỉ thêm phiên mà TFTC chưa có, và chỉ sau khi phiên Mỹ đã đóng cửa ít nhất 1 giờ. TFTC có số thì lần tải sau ghi đè."""
+    key = os.environ.get("SOSOVALUE_API_KEY", "").strip()
+    days = data["days"]
+    tftc_last = max((r[0] for r in days if r[0] not in (data.get("soso") or [])), default="")
+    data["soso"] = [r[0] for r in days if r[0] in (data.get("soso") or []) and r[0] > tftc_last]
+    days[:] = [r for r in days if r[0] <= tftc_last or r[0] in data["soso"]]
+    if not key:
+        return
+    r = requests.get(SOSO_URL, params={"symbol": "BTC", "country_code": "US", "limit": 10},
+                     headers={"x-soso-api-key": key, "User-Agent": UA, "Accept": "application/json"}, timeout=30)
+    if r.status_code != 200:
+        raise RuntimeError(f"SoSoValue HTTP {r.status_code}")
+    J = r.json()
+    if isinstance(J, dict):
+        if J.get("code") not in (0, "0", None):
+            raise RuntimeError(f"SoSoValue code {J.get('code')}: {str(J.get('message'))[:80]}")
+        J = J.get("data")
+    rows = J if isinstance(J, list) else (J or {}).get("list") or []
+    px = _prices()
+    have = {r[0]: i for i, r in enumerate(days)}
+    for x in rows:
+        d = str(x.get("date") or "")[:10]
+        f = x.get("total_net_inflow")
+        if not d or d <= tftc_last or f is None:
+            continue
+        close = datetime.strptime(d, "%Y-%m-%d").replace(tzinfo=timezone.utc) + timedelta(hours=22)
+        if close.timestamp() > now:
+            continue
+        a = x.get("total_net_assets")
+        row = [d, round(float(f) / 1e6, 1), round(float(a) / 1e9, 2) if a else None, round(px[d]) if px.get(d) else None]
+        if d in have:
+            days[have[d]] = row
+        else:
+            days.append(row)
+        if d not in data["soso"]:
+            data["soso"].append(d)
+    days.sort(key=lambda r: r[0])
+    data["soso"].sort()
+
+
 def backup(data: dict, now: float) -> None:
     """TFTC chậm đăng phiên mới: lấy tạm tổng dòng tiền (tính bằng BTC) từ BGeometrics, đổi ra USD theo giá đóng cửa ngày.
     Khi TFTC có số, lần tải TFTC sau sẽ ghi đè các ngày này."""
@@ -215,6 +260,11 @@ def run() -> dict:
             data = dict(old)
     if not data.get("days"):
         return {"error": err or "chưa có dữ liệu"}
+    data.pop("soso_err", None)
+    try:
+        soso(data, now)
+    except Exception as ex:  # noqa: BLE001
+        data["soso_err"] = str(ex)[:200]
     try:
         backup(data, now)
     except Exception as ex:  # noqa: BLE001
@@ -226,5 +276,5 @@ def run() -> dict:
     data["source"] = "The Commoner Bitcoin ETF Tracker by TFTC, tftc.io/bitcoin-etf-flows (CC BY 4.0)"
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-    out = {k: data.get(k) for k in ("summary", "hist", "through", "src_time", "via", "err", "warn", "fetched", "backup", "backup_err")}
+    out = {k: data.get(k) for k in ("summary", "hist", "through", "src_time", "via", "err", "warn", "fetched", "backup", "backup_err", "soso", "soso_err")}
     return out

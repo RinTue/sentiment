@@ -164,6 +164,8 @@ def etf_line(latest: dict) -> str | None:
     d = datetime.strptime(E["date"], "%Y-%m-%d")
     st = E["streak"]
     t = f"ETF BTC phiên {d:%d/%m}: {mflow(E['flow'])}"
+    if E["date"] in ((latest.get("etf") or {}).get("soso") or []):
+        t += " (số tạm, SoSoValue)"
     if st["n"] >= 2:
         t += f", {'rút' if st['sign'] < 0 else 'vào'} {st['n']} phiên liền (tổng {mflow(st['sum'])})"
     return t + f"; 7 ngày {mflow(E['d7'])}, 30 ngày {mflow(E['d30'])}"

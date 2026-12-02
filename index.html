@@ -3523,7 +3523,9 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     const stale = miss.length ? `<div class="msg" style="margin:0 0 10px">Nguồn TFTC chưa công bố số của phiên ${miss.map(ddmm).join(", ")} (bình thường có vào sáng hôm sau giờ Việt Nam). Hệ thống vẫn tự kiểm tra lại 2 giờ một lần${D.updated ? `, lần gần nhất lúc ${fmtTime(Date.parse(D.updated))}` : ""}; có số là trang tự cập nhật. Nếu hôm đó là ngày lễ ở Mỹ thì không có phiên.</div>` : "";
     const bk = (D.backup || []).filter((x) => D.days.some((r) => r[0] === x));
     const bkNote = bk.length ? `<div class="msg" style="margin:0 0 10px">Phiên ${bk.map(ddmm).join(", ")} lấy tạm từ BGeometrics (tổng BTC vào/ra nhân giá đóng cửa ngày, chưa có chi tiết từng quỹ) vì TFTC chưa đăng; khi TFTC có số sẽ tự thay.</div>` : "";
-    box.innerHTML = stale + bkNote + v + card;
+    const ss = (D.soso || []).filter((x) => D.days.some((r) => r[0] === x));
+    const ssNote = ss.length ? `<div class="msg" style="margin:0 0 10px">Phiên ${ss.map(ddmm).join(", ")} là số tạm từ SoSoValue (có sớm hơn TFTC vài giờ, chưa có chi tiết từng quỹ, có thể còn được các quỹ điều chỉnh); khi TFTC đăng số chốt sẽ tự thay.</div>` : "";
+    box.innerHTML = stale + ssNote + bkNote + v + card;
     box.querySelectorAll(".etf-rg button").forEach((b) => b.addEventListener("click", () => { ETF.range = b.dataset.r; store.set("tamly-etf-range", ETF.range); box.querySelectorAll(".etf-rg button").forEach((x) => x.classList.toggle("on", x === b)); etfDraw(); }));
     etfDraw();
   }
