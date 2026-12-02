@@ -293,6 +293,93 @@ CTX_STATE = {
 }
 
 
+def _ss(v, d=0):
+    return ("+" if v > 0 else "−" if v < 0 else "") + vn(abs(v), d)
+
+
+def brief_groups(latest: dict, C: dict) -> list:
+    """Bản tin theo cùng khung 6 nhóm lực với trang Tổng quan: mỗi nhóm một dòng, nhãn Cản / Đỡ / Trung tính."""
+    M = latest.get("market") or {}
+    SO = latest.get("soso") or {}
+    MW = load_mw()
+    G = {k: [] for k in ("inst", "macro", "liq", "lev", "mood", "cycle")}
+    add = lambda g, t, txt: G[g].append((t, txt))  # noqa: E731
+    E = (latest.get("etf") or {}).get("summary")
+    if E:
+        add("inst", "bad" if E["d30"] < 0 else "good", f"ETF {mflow(E['d30'])}/30 ngày")
+    T = (SO.get("treas") or {}).get("d30")
+    if T:
+        add("inst", "mid", f"công ty mua {_ss(T['btc'])} BTC/30 ngày")
+    P = M.get("premium") or {}
+    pv = P.get("avg7d", P.get("last"))
+    if pv is not None:
+        add("inst", "bad" if pv < -0.03 else "good" if pv > 0.03 else "mid", f"Coinbase Premium {vn(pv, 2, True)}%")
+    CO = MW.get("cot") or {}
+    if CO.get("am_ch") is not None:
+        c = CO["am_ch"]
+        add("inst", "good" if c > 10 else "bad" if c < -10 else "mid", f"quỹ lớn CME {'tăng mua' if c > 10 else 'giảm mua' if c < -10 else 'giữ nguyên'}")
+    F = SO.get("fed_next") or {}
+    if F.get("hike") is not None:
+        side = "tăng" if F["hike"] >= 60 else "giảm" if F["cut"] >= 60 else None
+        add("macro", "bad" if side == "tăng" else "good" if side == "giảm" else "mid",
+            f"Fed {F['d'][8:10]}/{F['d'][5:7]}: " + (f"{vn(F['hike'] if side == 'tăng' else F['cut'])}% khả năng {side} lãi suất" if side else "chưa rõ hướng"))
+    if C:
+        v = C["scores"]["macro"]["score"]
+        add("macro", "bad" if v < 40 else "good" if v >= 60 else "mid", f"điểm vĩ mô {v}/100")
+        U = C.get("usd")
+        if U:
+            add("macro", "bad" if U["c3m"] > 1 else "good" if U["c3m"] < -1 else "mid", f"USD {vn(U['c3m'], 1, True)}%/3 tháng")
+    ST = M.get("stable") or {}
+    if ST.get("ch30") is not None:
+        add("liq", "bad" if ST["ch30"] < -1 else "good" if ST["ch30"] > 1 else "mid", f"stablecoin {vn(ST['ch30'], 1, True)}%/30 ngày")
+    PH = latest.get("phases") or {}
+    on = [p for p in PH.get("ph") or [] if p.get("on")]
+    if PH.get("ph"):
+        last = on[-1] if on else None
+        add("liq", "mid" if not last else "bad" if last["k"] == 5 else "warn" if last["k"] == 4 else "good",
+            f"pha {last['k']} {html.escape(last['name'])}" if last else "chưa pha dòng tiền nào bật")
+    FU = M.get("funding") or {}
+    if FU.get("pct") is not None:
+        add("lev", "warn" if FU["pct"] >= 85 else "good" if FU["pct"] <= 15 else "mid", f"funding hạng {vn(FU['pct'])}/100")
+    LS = M.get("ls") or {}
+    if LS.get("buy") is not None:
+        add("lev", "warn" if LS["buy"] >= 0.65 else "mid", f"tài khoản long {vn(LS['buy'] * 100)}%")
+    FG = M.get("fng") or {}
+    if FG.get("value") is not None:
+        add("mood", "good" if FG["value"] < 25 else "bad" if FG["value"] > 75 else "mid", f"Fear &amp; Greed {FG['value']}")
+    if C:
+        Pp = C["phase"]
+        s = Pp["stats"].get(Pp["key"]) or {}
+        add("mood", "good" if (s.get("up90") or 0) > C["base90"] + 4 else "bad" if s.get("up90") is not None and s["up90"] < C["base90"] - 4 else "mid", f"pha Dow {html.escape(Pp['name'])}")
+        v = C["scores"]["value"]["score"]
+        add("cycle", "good" if v < 20 else "bad" if v > 80 else "mid", f"định giá {v}/100")
+        w = C["scores"]["whale"]["score"]
+        add("cycle", "bad" if w < 40 else "good" if w >= 60 else "mid", f"cá mập {w}/100")
+        cp = next((x for x in (((latest.get("history_test") or {}).get("compass") or {}).get("lenses") or []) if x.get("key") == "cycle"), None)
+        if cp and cp.get("score") is not None:
+            add("cycle", "good" if cp["score"] < 20 else "bad" if cp["score"] > 80 else "mid", f"vị trí chu kỳ {html.escape(cp['band'])} ({cp['score']}/100)")
+        Lv = (C.get("levels") or {}).get("items") or {}
+        if Lv.get("sth"):
+            px = (M.get("btc") or {}).get("price") or C["price"]
+            add("cycle", "bad" if px < Lv["sth"]["v"] else "good", f"giá vốn 155 ngày {vn(Lv['sth']['v'])} $ (giá {'thấp' if px < Lv['sth']['v'] else 'cao'} hơn {vn(abs(px / Lv['sth']['v'] - 1) * 100)}%)")
+        Hh = C.get("hash") or {}
+        if Hh.get("m30") is not None:
+            add("cycle", "warn" if Hh.get("cap") else "mid", "thợ đào đang đầu hàng" + (f" từ {Hh['since'][8:10]}/{Hh['since'][5:7]}" if Hh.get("since") else "") if Hh.get("cap") else "thợ đào bình thường")
+    names = {"inst": "Tiền tổ chức", "macro": "Vĩ mô", "liq": "Thanh khoản crypto", "lev": "Đòn bẩy", "mood": "Tâm lý", "cycle": "Chu kỳ, định giá"}
+    ico = {"bad": "🔴", "good": "🟢", "mid": "⚪"}
+    out, nb, ng = [], 0, 0
+    for k, its in G.items():
+        if not its:
+            continue
+        b, g = sum(t == "bad" for t, _ in its), sum(t == "good" for t, _ in its)
+        tone = "bad" if b > g else "good" if g > b else "mid"
+        nb += tone == "bad"
+        ng += tone == "good"
+        lab = {"bad": "cản", "good": "đỡ", "mid": "trung tính"}[tone]
+        out.append(f"{ico[tone]} <b>{names[k]}</b> ({lab}): " + "; ".join(t for _, t in its))
+    return [f"<b>6 nhóm lực</b>: {nb} cản, {ng} đỡ"] + out
+
+
 def ctx_lines(C: dict) -> list:
     if not C:
         return []
@@ -582,21 +669,28 @@ def run(latest: dict) -> dict:
     # 6) bản tin buổi sáng
     if vnow.hour >= 7 and st.get("brief_day") != vday:
         L = [f"☀️ <b>Bản tin thị trường {vnow:%d/%m}</b>"]
+        PHs = latest.get("phases") or {}
         if M.get("btc"):
-            L.append(f"BTC {vn(M['btc']['price'])} $" + (f" (24h {vn(M['btc']['ch24'], 1, True)}%)" if M["btc"].get("ch24") is not None else ""))
-        cl = ctx_lines(C)
-        if cl:
-            L.append("\n<b>Bối cảnh</b>" + (f" (số liệu đến {C['asof'][8:10]}/{C['asof'][5:7]})" if C.get("asof") else ""))
-            L += cl
-        el = etf_line(latest)
-        if el:
-            L.append("• " + el)
-        fl = fed_line(latest)
-        if fl:
-            L.append("• " + fl)
-        M_ = (load_mw().get("mkt") or {})
-        if M_.get("head"):
-            L.append(f"• Toàn thị trường: {html.escape(M_['head'])} {html.escape(M_.get('detail') or '')}")
+            L.append(f"BTC {vn(M['btc']['price'])} $" + (f" (24h {vn(M['btc']['ch24'], 1, True)}%)" if M["btc"].get("ch24") is not None else "")
+                     + (f" · thấp hơn đỉnh 1 năm {vn(abs(PHs['btc_off_hi']))}%" if PHs.get("btc_off_hi") is not None and PHs["btc_off_hi"] < 0 else ""))
+        if C:
+            H = C["horizons"]
+            L.append(f"\n<b>Kết luận</b> (số liệu đến {C['asof'][8:10]}/{C['asof'][5:7]})")
+            L.append(f"• 1–3 tháng tới: <b>{html.escape(H['short']['label'])}</b>" + (f". {html.escape(H['short']['stat'])}" if H["short"].get("stat") else ""))
+            L.append(f"• 1–2 năm tới: <b>{html.escape(H['long']['label'])}</b>" + (f". {html.escape(H['long']['stat'])}" if H["long"].get("stat") else ""))
+            L.append("")
+            L += brief_groups(latest, C)
+            P = C["phase"]
+            L.append("\n<b>Điều kiện để thị trường đổi trạng thái</b>")
+            if P.get("to"):
+                L.append(f"• Tâm lý sang pha {html.escape(P['names'][P['to']['next']][0])}: " + "; ".join(f"{html.escape(c['name'])} {html.escape(c['val'])} {'✅' if c['ok'] else '▫️'}" for c in P["to"]["conds"]))
+            L.append(f"• Dấu hiệu đảo chiều lên: <b>{C['n_ok']}/3</b>" + "".join(f"\n   {'✅' if x['ok'] else '▫️'} {html.escape(x['name'])} ({html.escape(str(x.get('now', '')))})" for x in C["signals"]))
+            late = any(p.get("k") == 4 and p.get("on") for p in PHs.get("ph") or []) and PHs.get("late")
+            L.append("• Cảnh báo đỉnh (meme bùng nổ khi BTC gần đỉnh): " + ("<b>⚠️ đang bật</b>" if late else "chưa bật"))
+            EX = C.get("exit") or {}
+            if EX.get("active"):
+                L.append(f"• Dấu hiệu chốt lời: <b>{EX['k']}/4 · {html.escape(EX['level'])}</b>")
+        L.append("")
         for e in (load_mw().get("cal") or {}).get("expiries", []):
             if 0 <= (datetime.strptime(e["date"], "%Y-%m-%d").date() - vnow.date()).days <= 3:
                 L.append("• Sắp " + html.escape(expiry_text(e)))
