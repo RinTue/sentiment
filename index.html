@@ -2913,9 +2913,10 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       o += `<text x="${tx.toFixed(1)}" y="${(ty + 6).toFixed(1)}" text-anchor="middle" class="hd-dl${on ? " on" : ""}">${esc(P.names[k][0])}</text>`;
     });
     const ia = P.order.indexOf(P.key), [nx, ny] = pt(R - 78, ia * seg + seg / 2);
-    const days = Math.max(1, Math.round((Date.parse(P.asof || CTX.C.asof) - Date.parse(P.since)) / 864e5) + 1);
+    const todayVN = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+    const days = Math.max(1, Math.round((Date.parse(todayVN) - Date.parse(P.since)) / 864e5) + 1);
     o += `<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--buoy)" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="9" fill="var(--ink)"/>`;
-    o += `<text x="${cx}" y="${cy + 42}" text-anchor="middle" class="hd-dc">ngày thứ ${days} của pha</text></svg>`;
+    o += `<text x="${cx}" y="${cy + 42}" text-anchor="middle" class="hd-dc">ngày thứ ${days} của pha</text><text x="${cx}" y="${cy + 64}" text-anchor="middle" class="hd-dc" style="font-size:12px;opacity:.75">từ ${ctxDate(P.since)} · xác định đến ${ctxDate(P.asof || CTX.C.asof)}</text></svg>`;
     return o;
   }
   function hdGauge(v, name, word, d7, href, inv) {
