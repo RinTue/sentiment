@@ -701,6 +701,14 @@ section.panel.folded > h2 { margin-bottom: 0; }
 @media (max-width: 600px) { .cy-kpis { gap: 8px; } .cy-kpis > div { padding: 10px; } .cy-kpis b { font-size: 1.2rem; } .cy-kpis span { font-size: .74rem; } }
 .hd-next { font-size: .84rem; color: var(--ink-2); text-align: center; max-width: 440px; margin: 4px auto 0; }
 .hd-next b { display: block; color: var(--ink); font-weight: 600; } .hd-next span { display: block; } .hd-next span.ok { color: var(--good); }
+.hd-hero { grid-template-columns: minmax(0, 560px) minmax(0,1fr); }
+.hd-wave { width: 100%; display: block; }
+.hw-ph { font: 600 15px var(--cond); fill: var(--ink-3); } .hw-ph.on { fill: var(--buoy); font-weight: 700; font-size: 16px; }
+.hw-emo { font: 500 11px var(--font); fill: var(--ink-2); }
+.hw-risk { font: 600 12px var(--font); fill: var(--buoy); } .hw-opp { font: 600 12px var(--font); fill: var(--good); }
+.hw-me { font: 700 13px var(--font); fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
+.hw-cap { text-align: center; font-size: .88rem; color: var(--ink-2); margin-top: 4px; }
+@media (max-width: 1000px) { .hd-hero { grid-template-columns: 1fr; } .hd-hero > div:first-child { order: 2; } .hd-hero > div:last-child { order: 1; } }
 </style>
 </head>
 <body>
@@ -2901,6 +2909,42 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       <p class="note">Đỉnh 10/2025 không có FOMO và cá mập vẫn gom; giá rơi vì sập đòn bẩy và tiền ETF rút ra, kiểu đỉnh mà khung này không bắt được.</p>`;
   }
   /* ---------- Hải đồ: vòng 5 pha tâm lý (Dow) + 4 đồng hồ ---------- */
+  /* ---------- Sóng tâm lý thị trường (lý thuyết Dow + các trạng thái cảm xúc), chấm "Bạn đang ở đây" theo pha và mức tiến tới pha sau ---------- */
+  function hdWave(P) {
+    const W = 600, H = 330, L = 14, Rr = 62, T = 46, B = 54;
+    const K = [[0, .56], [.06, .44], [.13, .27], [.2, .12], [.27, .04], [.33, .02], [.39, .06], [.45, .17], [.52, .33], [.58, .5], [.64, .66], [.7, .8], [.76, .9], [.82, .965], [.87, .975], [.92, .93], [.97, .82], [1, .74]];
+    const pts = [];
+    for (let i = 0; i < K.length - 1; i++) {   // Catmull-Rom
+      const p0 = K[Math.max(0, i - 1)], p1 = K[i], p2 = K[i + 1], p3 = K[Math.min(K.length - 1, i + 2)];
+      for (let t = 0; t < 1; t += .1) { const t2 = t * t, t3 = t2 * t, f = (a, b, c, d) => .5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3); pts.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]); }
+    }
+    pts.push(K.at(-1));
+    const X = (x) => L + x * (W - L - Rr), Y = (y) => T + y * (H - T - B);
+    const at = (x) => { let k = pts.findIndex((p) => p[0] >= x); if (k <= 0) return pts[Math.max(0, k)]; const a = pts[k - 1], b = pts[k], t = (x - a[0]) / (b[0] - a[0] || 1); return [x, a[1] + t * (b[1] - a[1])]; };
+    const SEG = { rec: [0, .23], eu: [.23, .41], wk: [.41, .59], pan: [.59, .79], apa: [.79, 1] };
+    const COL = { rec: "var(--hd-t3)", eu: "var(--warn)", wk: "var(--hd-t4)", pan: "var(--bad)", apa: "var(--good)" };
+    const path = (a, b) => pts.filter((p) => p[0] >= a - 1e-9 && p[0] <= b + 1e-9).map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
+    const EMO = [["Nghi ngờ", .03, "r"], ["Hy vọng", .09, "l"], ["Lạc quan", .15, "l"], ["Niềm tin", .21, "l"], ["Cảm xúc", .26, "l"], ["Hưng phấn", .33, "t"], ["Thoả mãn", .40, "r"],
+      ["Lo ngại", .46, "r"], ["Chối bỏ", .52, "r"], ["Sợ hãi", .57, "r"], ["Tuyệt vọng", .63, "r"], ["Hoảng loạn", .69, "r"], ["Đầu hàng", .75, "l"], ["Chán nản", .87, "b"], ["Mất niềm tin", .945, "r"]];
+    let o = `<svg viewBox="0 0 ${W} ${H}" class="hd-wave" role="img" aria-label="Sóng tâm lý thị trường, đang ở pha ${esc(P.names[P.key][0])}">`;
+    // vùng 5 pha
+    P.order.forEach((k) => { const [a, b] = SEG[k], on = k === P.key;
+      o += `<rect x="${X(a)}" y="${T - 34}" width="${X(b) - X(a)}" height="${H - T - B + 40}" fill="${on ? "var(--accent-bg)" : "transparent"}"/>`;
+      o += `<text x="${(X(a) + X(b)) / 2}" y="${H - 12}" text-anchor="middle" class="hw-ph${on ? " on" : ""}">${esc(P.names[k][0])}</text>`; });
+    o += `<text x="${X(.33)}" y="${T - 20}" text-anchor="middle" class="hw-risk">Rủi ro cao nhất</text><text x="${X(.89)}" y="${T - 20}" text-anchor="middle" class="hw-opp">Vùng gom theo Dow</text>`;
+    P.order.forEach((k) => { const [a, b] = SEG[k]; o += `<path d="${path(a, b)}" fill="none" stroke="${COL[k]}" stroke-width="${k === P.key ? 5 : 3.2}" stroke-linecap="round"/>`; });
+    EMO.forEach(([n, x, pos]) => { const [, y] = at(x), cx = X(x), cy = Y(y);
+      const tx = pos === "l" ? cx - 7 : pos === "r" ? cx + 7 : cx, ty = pos === "t" ? cy - 9 : pos === "b" ? cy + 17 : cy + 4, an = pos === "l" ? "end" : pos === "r" ? "start" : "middle";
+      o += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3" fill="var(--ink)"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${an}" class="hw-emo">${n}</text>`; });
+    const pr = P.to && P.to.prog != null ? P.to.prog : .5, [a, b] = SEG[P.key], mx = a + .04 * (b - a) + pr * .92 * (b - a), [, my] = at(mx);
+    o += `<circle cx="${X(mx)}" cy="${Y(my)}" r="11" fill="var(--buoy)" opacity=".25"/><circle cx="${X(mx)}" cy="${Y(my)}" r="7" fill="var(--buoy)" stroke="var(--panel)" stroke-width="2.5"/>`;
+    const left = X(mx) > W * .55;
+    o += `<text x="${X(mx) + (left ? -14 : 14)}" y="${Y(my) - 14}" text-anchor="${left ? "end" : "start"}" class="hw-me">Bạn đang ở đây</text></svg>`;
+    const todayVN = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), days = Math.max(1, Math.round((Date.parse(todayVN) - Date.parse(P.since)) / 864e5) + 1);
+    o += `<div class="hw-cap">Pha <b>${esc(P.names[P.key][0])}</b>, ngày thứ ${days} (từ ${ctxDate(P.since)}; tính đến ${ctxDate(P.asof || CTX.C.asof)})</div>`;
+    if (P.to) o += `<div class="hd-next"><b>Chấm nhích dần sang pha ${esc(P.names[P.to.next][0])}</b> khi đủ điều kiện:${P.to.conds.map((c) => `<span class="${c.ok ? "ok" : ""}">${c.ok ? "✓" : "○"} ${esc(c.name)}: ${esc(c.val)}</span>`).join("")}</div>`;
+    return o;
+  }
   function hdDial(P) {
     const cx = 230, cy = 230, R = 180, n = P.order.length, seg = 360 / n;
     const pt = (r, a) => [cx + r * Math.cos((a - 90) * Math.PI / 180), cy + r * Math.sin((a - 90) * Math.PI / 180)];
@@ -2932,7 +2976,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     const word = (g) => { const v = S[g].score; return g === "value" ? (v < 20 ? "rất rẻ" : v < 40 ? "rẻ" : v < 60 ? "trung bình" : v < 80 ? "đắt" : "rất đắt") : g === "macro" ? (v < 20 ? "thắt rất chặt" : v < 40 ? "thắt chặt" : v < 60 ? "trung tính" : v < 80 ? "nới lỏng" : "rất thuận") : (v < 20 ? "đang bán mạnh" : v < 40 ? "đang bán" : v < 60 ? "chờ" : v < 80 ? "đang gom" : "gom mạnh"); };
     const next = { pan: "Vòng tâm lý thường đi tiếp sang Chán nản, nơi tiền lớn bắt đầu gom.", apa: "Sau Chán nản thường là Hồi phục, khi tiền lớn đã gom đủ.", rec: "Hồi phục thường kéo dài tới khi đám đông hưng phấn.", eu: "Hưng phấn là vùng cần để ý dấu hiệu chốt lời.", wk: "Suy yếu có thể chuyển sang Hoảng loạn nếu bị bán tháo." }[P.key] || "";
     const hz = (h) => `<div><b class="tone-${h.tone}">${esc(h.title.replace("Xu hướng ", "").replace(" tới", ""))}: ${esc(h.label.toLowerCase())}</b><span>${esc(h.stat || h.why || "")}</span></div>`;
-    return `<div class="hd-hero"><div>${hdDial(P)}</div><div>
+    return `<div class="hd-hero"><div>${hdWave(P)}</div><div>
       <h1 class="hd-h1">Thị trường đang ở vùng <span>${esc(P.names[P.key][0])}</span></h1>
       <p class="hd-say">${esc(P.names[P.key][1])} ${next}</p>
       <div class="hd-hz">${hz(H.short)}${hz(H.long)}</div>
