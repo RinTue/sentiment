@@ -24,7 +24,7 @@ PH = [
     {"k": 2, "name": "ETH chạy theo", "need": "ETH tăng từ 15% trong 30 ngày và hơn BTC từ 15 điểm %"},
     {"k": 3, "name": "Altcoin lớn và vừa", "need": "35 altcoin lớn/vừa (trung vị) tăng từ 15% và hơn BTC từ 10 điểm %"},
     {"k": 4, "name": "Meme coin bùng nổ", "need": "DOGE, SHIB, PEPE (trung vị) tăng từ 40% và hơn BTC từ 30 điểm %"},
-    {"k": 5, "name": "Tắm máu", "need": "BTC thấp hơn đỉnh 90 ngày từ 20% và altcoin (trung vị 39 đồng) giảm từ 20% trong 30 ngày"},
+    {"k": 5, "name": "Bloodbath", "need": "BTC thấp hơn đỉnh 90 ngày từ 20% và altcoin (trung vị 39 đồng) giảm từ 20% trong 30 ngày"},
 ]
 
 
