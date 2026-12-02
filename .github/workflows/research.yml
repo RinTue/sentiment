@@ -22,6 +22,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # lượt chạy phải chờ (concurrency) vẫn lấy mã và trạng thái mới nhất, tránh gửi trùng bản tin bằng mã cũ
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
