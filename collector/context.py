@@ -471,7 +471,7 @@ def run() -> dict:
     signals = [
         {"key": "macro", "name": f"Vĩ mô vượt {SIG_MACRO}", "now": f"hiện {sc['macro']['score']}", "ok": sc["macro"]["score"] > SIG_MACRO},
         {"key": "whale", "name": f"Cá mập vượt {SIG_WHALE} (tích luỹ)", "now": f"hiện {sc['whale']['score']}", "ok": sc["whale"]["score"] > SIG_WHALE},
-        {"key": "phase", "name": "Tâm lý sang \"Chán nản\"", "now": f"hiện {PHASES[ph][0]}", "ok": ph in ("apa", "rec")},
+        {"key": "phase", "name": "Tâm lý chuyển sang pha Chán nản", "now": f"hiện đang {PHASES[ph][0]}", "ok": ph in ("apa", "rec")},
     ]
 
     ex = exits(S, P, X, px)

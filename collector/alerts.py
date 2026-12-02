@@ -269,7 +269,7 @@ def ctx_lines(C: dict) -> list:
          f"• Vĩ mô {S['macro']['score']}/100 ({CTX_STATE['macro'][b(S['macro']['score'])]}) · Cá mập {S['whale']['score']} ({CTX_STATE['whale'][b(S['whale']['score'])]})"
          f" · Định giá {S['value']['score']} ({CTX_STATE['value'][b(S['value']['score'])]})",
          f"• Tâm lý đám đông: pha <b>{html.escape(P['name'])}</b>",
-         f"• Dấu hiệu xu hướng đổi chiều đi lên: <b>{C['n_ok']}/3</b> (" + ", ".join(("✅ " if x["ok"] else "▫️ ") + html.escape(x["name"]) for x in C["signals"]) + ")"]
+         f"• Dấu hiệu xu hướng đổi chiều đi lên: <b>{C['n_ok']}/3</b>" + "".join(f"\n   {'✅ đã đạt' if x['ok'] else '▫️ chưa đạt'}: {html.escape(x['name'])} ({html.escape(str(x.get('now', '')))})" for x in C["signals"])]
     EX = C.get("exit") or {}
     if EX.get("active"):
         L.append(f"• Dấu hiệu thoát hàng: <b>{EX['k']}/4 · {html.escape(EX['level'])}</b>")
