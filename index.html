@@ -182,7 +182,7 @@ details.method summary { cursor: pointer; font-weight: 600; }
 .ph-v { font-weight: 700; font-size: 1.05rem; text-align: right; }
 .ph-v small { display: block; font-weight: 400; font-size: .75rem; color: var(--ink-3); }
 .ph-st { text-align: right; }
-.ph-tl { display: grid; grid-template-columns: 74px minmax(0, 1fr); row-gap: 5px; align-items: center; }
+.ph-tl { display: grid; grid-template-columns: 86px minmax(0, 1fr); row-gap: 5px; align-items: center; }
 .ph-px, .ph-lane { position: relative; }
 .ph-px svg { display: block; position: relative; }
 .ph-lane { height: 12px; background: var(--line); border-radius: 2px; opacity: .95; }
@@ -3257,16 +3257,18 @@ if (typeof module !== "undefined") module.exports = ENGINE;
 
 
   /* ---------- 4 pha dòng tiền: BTC → ETH → altcoin lớn/vừa → meme (data/phases.json) ---------- */
-  const FLOWC = ["#e0902a", "#5b6ee1", "#d1a21a", "#d2453b"];
+  const FLOWC = ["#e0902a", "#5b6ee1", "#d1a21a", "#d2453b", "#6b1d2a"];
   function phRender() {
     const P = CTX.ph, el = $("ph-box"); if (!P || !P.phases || !el) return;
     const on = P.phases.filter((p) => p.on), dd = (d) => d ? `${+d.slice(8, 10)}/${+d.slice(5, 7)}/${d.slice(2, 4)}` : "–";
-    const head = on.length ? `Đang bật: ${on.map((p) => `pha ${p.k} (${p.name.toLowerCase()})`).join(", ")}`
+    const bb = P.phases[4] && P.phases[4].on;
+    const head = bb ? `Đang ở pha tắm máu: BTC thấp hơn đỉnh 90 ngày ${vnN(Math.abs(P.phases[4].v), 0)}%, altcoin giảm ${vnN(Math.abs(P.phases[4].rel), 0)}% trong 30 ngày`
+      : on.length ? `Đang bật: ${on.map((p) => `pha ${p.k} (${p.name.toLowerCase()})`).join(", ")}`
       : P.btc30 < 0 ? `Chưa pha nào bật: BTC ${P.btc30 > 0 ? "+" : "−"}${vnN(Math.abs(P.btc30), 0)}% trong 30 ngày, thị trường đang giảm, tức là trước pha 1` : "Chưa pha nào bật";
     const sg = (v) => v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + vnN(Math.abs(v), 0);
     const rows = P.phases.map((p, i) => `<div class="ph-row${p.on ? " on" : ""}" style="--pc:${FLOWC[i]}"><span class="ph-n">${p.k}</span>
       <div><b>${esc(p.name)}</b><div class="note" style="margin:0">Bật khi ${esc(p.need)}</div></div>
-      <div class="ph-v">${sg(p.v)}%<small>${i === 0 ? `hơn altcoin ${sg(p.rel)} điểm` : `so với BTC ${sg(p.rel)} điểm`}</small></div>
+      <div class="ph-v">${sg(p.v)}%<small>${i === 0 ? `hơn altcoin ${sg(p.rel)} điểm` : i === 4 ? `từ đỉnh 90 ngày · altcoin ${sg(p.rel)}%` : `so với BTC ${sg(p.rel)} điểm`}</small></div>
       <div class="ph-st">${p.on ? `<span class="fl-pill" style="background:var(--pc);color:#fff">Bật từ ${dd(p.since)}</span>${p.late ? `<div class="tone-bad" style="font-weight:700;font-size:.8rem;margin-top:3px">⚠ Giai đoạn cuối</div>` : ""}` : `<span class="note" style="margin:0">Tắt · lần bật gần nhất ${dd(p.last_on)}</span>`}</div></div>`).join("");
     const lateBox = `<div class="msg" style="margin:10px 0 0;line-height:1.55"><b>⚠ Đáng chú ý nhất: meme bùng nổ khi BTC đang gần đỉnh.</b><br>
       Đã xảy ra 6 lần từ 2020. Cả 6 lần, BTC lên đỉnh trong vòng 1–3 tháng sau đó rồi giảm 20–50%.<br>
@@ -3280,22 +3282,22 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     const x = (i) => (i / (n - 1) * W).toFixed(1);
     const line = lp.map((v, i) => `${x(i)},${(top - 6 - (v - lo) / (hi - lo) * (top - 10)).toFixed(1)}`).join(" ");
     // gộp các đoạn bật cách nhau dưới ~3 tuần, bỏ các lần bật lẻ dưới ~1 tuần cho dễ nhìn
-    const segs = [0, 1, 2, 3].map((k) => { const out = []; let st = -1;
+    const segs = [0, 1, 2, 3, 4].map((k) => { const out = []; let st = -1;
       for (let i = 0; i <= n; i++) { const o = i < n && H.on[i][k] === "1"; if (o && st < 0) st = i; if (!o && st >= 0) { out.push([st, i]); st = -1; } }
       const m = []; out.forEach((g) => { if (m.length && g[0] - m.at(-1)[1] <= 7) m.at(-1)[1] = g[1]; else m.push(g.slice()); });
       return m.filter((g) => g[1] - g[0] >= (k === 3 ? 1 : 3)); });
     const yrs = []; H.t.forEach((t, i) => { if (t.slice(5, 10) <= "01-03" && (!yrs.length || yrs.at(-1)[1] !== t.slice(0, 4))) yrs.push([i, t.slice(0, 4)]); });
     const pc = (i) => (i / (n - 1) * 100).toFixed(2) + "%";
     const grid = yrs.map(([i]) => `<i class="ph-yl" style="left:${pc(i)}"></i>`).join("");
-    const short = ["BTC", "ETH", "Altcoin", "Meme"];
+    const short = ["BTC", "ETH", "Altcoin", "Meme", "Tắm máu"];
     const svg = `<div class="ph-tl"><div></div><div class="ph-px">${grid}<svg viewBox="0 0 ${W} ${top}" width="100%" height="110" preserveAspectRatio="none"><polyline points="${line}" fill="none" stroke="var(--ink-2)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
       ${segs.map((g, k) => `<div class="ph-lab"><i style="background:${FLOWC[k]}"></i>${k + 1}. ${short[k]}</div><div class="ph-lane">${grid}${g.map(([a, b]) => `<b style="left:${pc(a)};width:${((b - a) / (n - 1) * 100).toFixed(2)}%;background:${FLOWC[k]}"></b>`).join("")}</div>`).join("")}
       <div></div><div class="ph-yrs">${yrs.map(([i, y]) => `<span style="left:${pc(i)}">${y}</span>`).join("")}</div></div>`;
-    el.innerHTML = `<div class="ph-wrap"><h3 style="margin:0 0 4px">Bốn pha dòng tiền trong một đợt tăng</h3>
-      <p class="hd-sub" style="margin:0 0 10px"><b>${head}.</b></p>
+    el.innerHTML = `<div class="ph-wrap"><h3 style="margin:0 0 4px">Các pha dòng tiền trong một chu kỳ</h3>
+      <p class="hd-sub" style="margin:0 0 10px"><b>${head}.</b>${bb ? `<br>9 đợt tắm máu trước (từ 2021): 6 lần giá BTC 90 ngày sau cao hơn (thường là cú điều chỉnh trong xu hướng tăng); 3 lần còn giảm tiếp, nặng nhất là 12/2021 và 11/2025, giảm thêm 37–42% vì đó là đầu thị trường giá xuống.` : ""}</p>
       <div class="ph-rows">${rows}</div>${lateBox}
       <div class="ctx-card" style="margin-top:12px"><div class="note" style="margin:0 0 6px">Lịch sử từ ${dd(P.since)}: đường xám là giá BTC (thang log); mỗi hàng bên dưới tô màu những lúc pha đó bật</div>${svg}</div>
-      <p class="note">Cách đọc: tiền thường vào BTC trước, rồi sang ETH, altcoin, cuối cùng là meme. Ô này cho biết tiền đang ở nhóm nào, không phải tín hiệu mua bán.</p>
+      <p class="note">Cách đọc: tiền thường vào BTC trước, rồi sang ETH, altcoin, cuối cùng là meme; sau đó là tắm máu. Ô này cho biết tiền đang ở nhóm nào, không phải tín hiệu mua bán.</p>
       <details class="note"><summary style="cursor:pointer">Cách tính và kiểm chứng</summary><p class="note" style="margin:6px 0 0">Mỗi pha bật khi nhóm đó tăng mạnh trong 30 ngày và hơn BTC rõ (giá ngày từ OKX, 39 đồng lớn). Đợt 2020–21 đi gần đúng thứ tự; đợt 2024–25 thì meme chạy sớm cùng BTC, ETH chạy muộn. Pha 1–3 vừa bật không cho biết gì rõ về giá BTC sau đó. Pha 4 hiện chỉ đo bằng DOGE, SHIB, PEPE. Telegram báo khi một pha bật lại sau ít nhất 30 ngày tắt.</p></details></p></div>`;
   }
   /* ---------- SoSoValue: lãi suất Fed, ETF ETH/SOL, công ty mua BTC (data/soso.json) ---------- */

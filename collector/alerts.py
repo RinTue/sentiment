@@ -511,9 +511,11 @@ def run(latest: dict) -> dict:
                        3: "Tiền lan rộng sang altcoin lớn và vừa.",
                        4: ("⚠️ Giai đoạn cuối: meme bùng nổ khi BTC còn gần đỉnh 1 năm. Từ 2020, cả 6 lần như vậy BTC lập đỉnh trong 12–149 ngày sau "
                            "rồi giảm 19–48% từ đỉnh đó. Cần rất cẩn thận với đòn bẩy và cân nhắc chốt bớt khi có dấu hiệu thoát hàng."
-                           if latest["phases"].get("late") else "Meme bùng nổ khi BTC còn xa đỉnh: các lần như vậy (2020, 2022) không phải đỉnh chu kỳ.")}[p["k"]]
-                rel = f", hơn BTC {vn(p['rel'], 0, True)} điểm %" if p["k"] > 1 and p.get("rel") is not None else f", hơn altcoin {vn(p['rel'], 0, True)} điểm %" if p.get("rel") is not None else ""
-                msgs.append(("ctx:phase", f"🌊 <b>Pha {p['k']}: {html.escape(p['name'])}</b> vừa bật (30 ngày {vn(p['v'], 0, True)}%{rel}).\n{tip}"
+                           if latest["phases"].get("late") else "Meme bùng nổ khi BTC còn xa đỉnh: các lần như vậy (2020, 2022) không phải đỉnh chu kỳ."),
+                       5: ("Giá giảm mạnh, altcoin giảm theo. 9 đợt trước (từ 2021): 6 lần giá 90 ngày sau cao hơn; 3 lần còn giảm tiếp, "
+                           "nặng nhất 12/2021 và 11/2025 (thêm 37–42%) vì đó là đầu thị trường giá xuống.")}.get(p["k"], "")
+                rel = (f", altcoin 30 ngày {vn(p['rel'], 0, True)}%" if p["k"] == 5 else f", hơn BTC {vn(p['rel'], 0, True)} điểm %") if p["k"] > 1 and p.get("rel") is not None else f", hơn altcoin {vn(p['rel'], 0, True)} điểm %" if p.get("rel") is not None else ""
+                msgs.append(("ctx:phase", f"🌊 <b>Pha {p['k']}: {html.escape(p['name'])}</b> vừa bật ({'BTC so với đỉnh 90 ngày' if p['k'] == 5 else '30 ngày'} {vn(p['v'], 0, True)}%{rel}).\n{tip}"
                              + (f"\nĐang bật: {', '.join(html.escape(x) for x in on_now)}." if len(on_now) > 1 else "")))
         st["phases"] = {str(p["k"]): (latest["phases"]["asof"] if p["on"] else (old.get(str(p["k"])) or p.get("last_on") or "")) for p in PHS}
 
