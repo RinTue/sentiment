@@ -497,6 +497,24 @@ def run(latest: dict) -> dict:
             ref = exp_end
         st["fed"] = {"d": n["d"], "band": b, "exp_end": exp_end if ref is None else ref}
 
+    # 3b3) pha dòng tiền (BTC → ETH → altcoin → meme): báo khi một pha bật lại sau ít nhất 30 ngày tắt
+    PHS = (latest.get("phases") or {}).get("ph") or []
+    if PHS:
+        old = st.get("phases") or {}
+        on_now = [p["name"] for p in PHS if p["on"]]
+        for p in PHS:
+            k = str(p["k"])
+            prev = old.get(k)
+            if p["on"] and prev is not None and (not prev or (datetime.strptime(latest["phases"]["asof"], "%Y-%m-%d") - datetime.strptime(prev, "%Y-%m-%d")).days > 30):
+                tip = {1: "Thường là bước đầu của một đợt tăng; altcoin hay theo sau, nhưng không phải lần nào cũng vậy.",
+                       2: "Tiền bắt đầu lan sang ETH.",
+                       3: "Tiền lan rộng sang altcoin lớn và vừa.",
+                       4: "Pha cuối, đầu cơ cao nhất. Lịch sử: thường đi cùng đám đông hưng phấn; cần rất cẩn thận với đòn bẩy."}[p["k"]]
+                rel = f", hơn BTC {vn(p['rel'], 0, True)} điểm %" if p["k"] > 1 and p.get("rel") is not None else f", hơn altcoin {vn(p['rel'], 0, True)} điểm %" if p.get("rel") is not None else ""
+                msgs.append(("ctx:phase", f"🌊 <b>Pha {p['k']}: {html.escape(p['name'])}</b> vừa bật (30 ngày {vn(p['v'], 0, True)}%{rel}).\n{tip}"
+                             + (f"\nĐang bật: {', '.join(html.escape(x) for x in on_now)}." if len(on_now) > 1 else "")))
+        st["phases"] = {str(p["k"]): (latest["phases"]["asof"] if p["on"] else (old.get(str(p["k"])) or p.get("last_on") or "")) for p in PHS}
+
     # 3c) sự kiện crypto / luật lệ nhập tay (data/events_manual.json): nhắc trước 3 ngày, mỗi sự kiện một lần
     for e in manual_events():
         dd = (datetime.strptime(e["date"], "%Y-%m-%d").date() - vnow.date()).days

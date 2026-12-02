@@ -1316,6 +1316,12 @@ def main() -> int:
         latest["history_test"] = {"error": str(ex)[:200]}
         print("Lỗi kiểm chứng lịch sử:", ex, file=sys.stderr)
     try:
+        import phases
+        latest["phases"] = phases.run()
+    except Exception as ex:  # noqa: BLE001
+        latest["phases"] = {"error": str(ex)[:200]}
+        print("Lỗi pha dòng tiền:", ex, file=sys.stderr)
+    try:
         import alerts
         latest["alerts"] = alerts.run(latest)
     except Exception as ex:  # noqa: BLE001

@@ -174,6 +174,17 @@ details.method summary { cursor: pointer; font-weight: 600; }
 .sig { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .sig li { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: .95rem; }
 .sig li .dot { transform: translateY(1px); }
+.ph-wrap { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ph-rows { display: grid; gap: 6px; }
+.ph-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 150px 190px; gap: 12px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-left: 4px solid var(--pc); border-radius: 4px; background: var(--panel); }
+.ph-row:not(.on) { opacity: .82; }
+.ph-n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: var(--pc); }
+.ph-v { font-weight: 700; font-size: 1.05rem; text-align: right; }
+.ph-v small { display: block; font-weight: 400; font-size: .75rem; color: var(--ink-3); }
+.ph-st { text-align: right; }
+.ph-yrs { position: relative; height: 16px; font-size: .72rem; color: var(--ink-3); }
+.ph-yrs span { position: absolute; transform: translateX(2px); }
+@media (max-width: 640px) { .ph-row { grid-template-columns: 26px minmax(0, 1fr) auto; } .ph-st { grid-column: 2 / -1; text-align: left; } }
 .fed-bars { display: grid; gap: 6px; margin: 0 0 12px; }
 .fed-b { display: grid; grid-template-columns: minmax(0, 15rem) 1fr 3.6rem; gap: 10px; align-items: center; font-size: .9rem; }
 .fed-b i { height: 10px; background: var(--line); border-radius: 2px; overflow: hidden; display: block; }
@@ -886,6 +897,7 @@ section.panel.folded > h2 { margin-bottom: 0; }
     <section class="panel">
       <h2>Dòng tiền giữa BTC và altcoin</h2>
       <div id="rot-box"><p class="loading">Đang tải…</p></div>
+      <div id="ph-box"></div>
     </section>
     <section class="panel">
       <h2>Thanh lý: phe nào đang bị ép</h2>
@@ -3209,6 +3221,8 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     try { rotRender(); } catch (e) { console.error(e); }
     try { const r = await fetch("data/marketwide.json?t=" + Date.now(), { cache: "no-store" }); CTX.mw = r.ok ? await r.json() : null; } catch (e) { CTX.mw = null; }
     try { const r = await fetch("data/soso.json?t=" + Date.now(), { cache: "no-store" }); CTX.soso = r.ok ? await r.json() : null; } catch (e) { CTX.soso = null; }
+    try { const r = await fetch("data/phases.json?t=" + Date.now(), { cache: "no-store" }); CTX.ph = r.ok ? await r.json() : null; } catch (e) { CTX.ph = null; }
+    try { phRender(); } catch (e) { console.error(e); }
     for (const f of [mwRender, calRender, bigRender, fedRender, altRender, treasRender, ctxEvLine, tickerRender]) { try { f(); } catch (e) { console.error(e); } }
   }
   /* ---------- Đô la Mỹ và BTC: nhóm hiện tại + bảng kiểm chứng từ 2015 (context.json → usd) ---------- */
@@ -3232,6 +3246,36 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       <p class="note">Chỉ số USD rộng của Fed (gần giống DXY nhưng gồm nhiều đồng tiền hơn). Các ngày liền nhau thuộc cùng một đợt, nên số đợt độc lập ở hai nhóm đầu–cuối chỉ khoảng 6–10: đủ để tham khảo, chưa chắc chắn. Telegram báo khi USD chuyển nhóm. Bảng tự tính lại mỗi ngày.</p>`;
   }
 
+
+  /* ---------- 4 pha dòng tiền: BTC → ETH → altcoin lớn/vừa → meme (data/phases.json) ---------- */
+  const FLOWC = ["#e0902a", "#5b6ee1", "#d1a21a", "#d2453b"];
+  function phRender() {
+    const P = CTX.ph, el = $("ph-box"); if (!P || !P.phases || !el) return;
+    const on = P.phases.filter((p) => p.on), dd = (d) => d ? `${+d.slice(8, 10)}/${+d.slice(5, 7)}/${d.slice(2, 4)}` : "–";
+    const head = on.length ? `Đang bật: ${on.map((p) => `pha ${p.k} (${p.name.toLowerCase()})`).join(", ")}`
+      : P.btc30 < 0 ? `Chưa pha nào bật: BTC ${P.btc30 > 0 ? "+" : "−"}${vnN(Math.abs(P.btc30), 0)}% trong 30 ngày, thị trường đang giảm, tức là trước pha 1` : "Chưa pha nào bật";
+    const sg = (v) => v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + vnN(Math.abs(v), 0);
+    const rows = P.phases.map((p, i) => `<div class="ph-row${p.on ? " on" : ""}" style="--pc:${FLOWC[i]}"><span class="ph-n">${p.k}</span>
+      <div><b>${esc(p.name)}</b><div class="note" style="margin:0">Bật khi ${esc(p.need)}</div></div>
+      <div class="ph-v">${sg(p.v)}%<small>${i === 0 ? `hơn altcoin ${sg(p.rel)} điểm` : `so với BTC ${sg(p.rel)} điểm`}</small></div>
+      <div class="ph-st">${p.on ? `<span class="fl-pill" style="background:var(--pc);color:#fff">Bật từ ${dd(p.since)}</span>` : `<span class="note" style="margin:0">Tắt · lần bật gần nhất ${dd(p.last_on)}</span>`}</div></div>`).join("");
+    const H = P.hist, n = H.t.length, W = 1000, top = 130, lane = 14, Ht = top + 4 * lane + 4;
+    const lp = H.px.map((v) => Math.log(v)), lo = Math.min(...lp), hi = Math.max(...lp);
+    const x = (i) => (i / (n - 1) * W).toFixed(1);
+    const line = lp.map((v, i) => `${x(i)},${(top - 6 - (v - lo) / (hi - lo) * (top - 10)).toFixed(1)}`).join(" ");
+    let bars = "";
+    for (let k = 0; k < 4; k++) { let st = -1; for (let i = 0; i <= n; i++) { const o = i < n && H.on[i][k] === "1"; if (o && st < 0) st = i; if (!o && st >= 0) { bars += `<rect x="${x(st)}" y="${top + k * lane}" width="${Math.max(2, (i - st) / (n - 1) * W).toFixed(1)}" height="${lane - 3}" fill="${FLOWC[k]}"/>`; st = -1; } } }
+    const yrs = []; H.t.forEach((t, i) => { if (t.slice(5, 10) <= "01-03" && (!yrs.length || yrs.at(-1)[1] !== t.slice(0, 4))) yrs.push([i, t.slice(0, 4)]); });
+    const svg = `<svg viewBox="0 0 ${W} ${Ht}" width="100%" preserveAspectRatio="none" style="height:${Math.round(Ht * 0.9)}px;display:block">
+      ${yrs.map(([i]) => `<line x1="${x(i)}" x2="${x(i)}" y1="0" y2="${top + 4 * lane}" stroke="var(--line)"/>`).join("")}
+      <polyline points="${line}" fill="none" stroke="var(--ink-2)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>${bars}</svg>
+      <div class="ph-yrs">${yrs.map(([i, y]) => `<span style="left:${i / (n - 1) * 100}%">${y}</span>`).join("")}</div>`;
+    el.innerHTML = `<div class="ph-wrap"><h3 style="margin:0 0 4px">Bốn pha dòng tiền trong một đợt tăng</h3>
+      <p class="hd-sub" style="margin:0 0 10px"><b>${head}.</b></p>
+      <div class="ph-rows">${rows}</div>
+      <div class="ctx-card" style="margin-top:12px"><div class="note" style="margin:0 0 6px">Lịch sử từ ${dd(P.since)}: đường xám là giá BTC (thang log), 4 dải màu là lúc từng pha bật (từ trên xuống: pha 1 → 4)</div>${svg}</div>
+      <p class="note">Mô hình phổ biến: tiền vào BTC trước, rồi lan sang ETH, altcoin lớn và vừa, cuối cùng là meme coin; sau pha cuối thường là đợt giảm mạnh. Đo bằng mức tăng 30 ngày của từng nhóm so với BTC, giá ngày từ OKX. Kiểm lại 2020–2026: đợt 2020–21 đi gần đúng thứ tự (BTC tháng 10–12/2020, ETH và altcoin tháng 1–2/2021, meme tháng 2 và 4–5/2021, rồi sập tháng 5/2021); đợt 2024–25 không theo thứ tự: meme bật ngay tháng 3/2024 cùng lúc với BTC, ETH chỉ bật mạnh tháng 5 và 7–8/2025. Lúc một pha vừa bật, giá BTC 90 ngày sau không khác bình thường rõ rệt, nên đây là bản đồ "tiền đang ở đâu", không phải tín hiệu mua bán. Thiếu: coin vốn hoá nhỏ ngoài 39 đồng lớn, nên pha 4 chỉ đo bằng DOGE, SHIB, PEPE. Telegram báo khi một pha bật lại sau ít nhất 30 ngày tắt.</p></div>`;
+  }
   /* ---------- SoSoValue: lãi suất Fed, ETF ETH/SOL, công ty mua BTC (data/soso.json) ---------- */
   const pctR = (b) => vnN(b / 100, 2) + "%", rngR = (r) => { const [a, b] = r.split("-").map(Number); return `${vnN(a / 100, 2)}–${vnN(b / 100, 2)}%`; };
   const bUsd = (v) => v == null ? "–" : Math.abs(v) >= 1e9 ? vnN(v / 1e9, 2) + " tỷ $" : vnN(v / 1e6, 0) + " triệu $";
