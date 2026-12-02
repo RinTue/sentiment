@@ -2105,9 +2105,9 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       : `Chưa đứng vững trên dữ liệu ${F.split.slice(0, 4)}–nay: ngày Thuận lợi tăng sau 30 ngày ${hi.up30}% số lần, ngày Bất lợi ${lo.up30}% (mọi ngày ${all.up30}%). Chỉ nên xem để tham khảo.` };
   }
   /* ---------- La bàn thị trường (thay Điểm thuận lợi) ---------- */
-  function cmpBar(score, bands, cls) {
-    const z = Math.min(4, Math.floor(score / 20));
-    return `<div class="cmp-bar ${cls || ""}">${bands.map((b, i) => `<span class="${i === z ? "on" : ""}">${esc(b)}</span>`).join("")}<i style="left:${Math.max(1, Math.min(99, score))}%"></i></div>`;
+  function cmpBar(score, bands, cls, cuts) {
+    const c = cuts || [20, 40, 60, 80], z = c.filter((x) => score >= x).length, w = [c[0], c[1] - c[0], c[2] - c[1], c[3] - c[2], 100 - c[3]];
+    return `<div class="cmp-bar ${cls || ""}"${cuts ? ` style="grid-template-columns:${w.map((x) => x + "fr").join(" ")}"` : ""}>${bands.map((b, i) => `<span class="${i === z ? "on" : ""}">${esc(b)}</span>`).join("")}<i style="left:${Math.max(1, Math.min(99, score))}%"></i></div>`;
   }
   const cmpD = (d) => d == null ? "" : `<span class="cmp-d ${d > 0 ? "up" : d < 0 ? "down" : "flat"}" title="So với 7 ngày trước">${d > 0 ? "▲" : d < 0 ? "▼" : "="} ${Math.abs(d)}</span>`;
   function cmpCard(Ls) {
@@ -2116,7 +2116,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     const items = (Ls.items || []).map((it) => `<div><span>${esc(it.name)}</span><span class="v">${esc(it.raw)}</span><span class="pb" title="Xếp hạng ${it.p}/100"><i style="width:${it.p}%"></i></span></div>`).join("");
     return `<details class="cmp-card"><summary><div class="h"><span>${esc(Ls.name)}</span>${cmpD(Ls.d7)}</div>
       <div class="m"><span class="cmp-pill z${z}">${esc(Ls.band)}</span><span class="sc"><b>${Ls.score}</b><small>/100</small></span></div>
-      ${cmpBar(Ls.score, Ls.bands, "sm")}<div class="more-hint">Bấm để xem từng chỉ báo</div></summary>
+      ${cmpBar(Ls.score, Ls.bands, "sm", Ls.cuts)}<div class="more-hint">Bấm để xem từng chỉ báo</div></summary>
       <div class="cmp-items"><p class="note" style="margin:0">${esc(Ls.desc)} Vạch dưới mỗi dòng: xếp hạng so với 3 năm trước, càng dài càng cao.</p>${items}</div></details>`;
   }
   function cmpRef(C) {     // so với Glassnode (số chép tay từ ảnh mẫu)
@@ -3191,11 +3191,12 @@ if (typeof module !== "undefined") module.exports = ENGINE;
         <div class="ctx-sc" style="background:linear-gradient(90deg,var(--accent) 0 25%,var(--neutral-bg) 25% 75%,var(--good) 75%)"><i style="left:${Math.min(100, Math.max(0, sv))}%"></i></div>
         <div class="ctx-ends"><span>Mùa BTC (≤ 25)</span><span>Mùa altcoin (≥ 75)</span></div>
         <div style="margin-top:10px;font-size:.88rem">8 altcoin lớn nhất so với BTC, 30 ngày: <b>${esc(R.alt30)}</b></div>
-        <div style="margin-top:4px;font-size:.88rem">Điểm luân chuyển so với 3 năm qua: <b>${R.score}/100 · ${esc(R.band)}</b>${R.d7 ? ` (${R.d7 > 0 ? "tăng" : "giảm"} ${Math.abs(R.d7)} điểm so với tuần trước)` : ""}</div></div>
+        <div style="margin-top:4px;font-size:.88rem">Điểm luân chuyển (cách tính và cách gọi như Glassnode): <b>${R.score}/100 · ${esc(R.band)}</b>${R.d7 ? ` (${R.d7 > 0 ? "tăng" : "giảm"} ${Math.abs(R.d7)} điểm so với tuần trước)` : ""}</div>
+        <div class="note" style="margin:4px 0 0">Điểm này so với 3 năm qua, không phải altcoin đang thắng BTC. ${R.score >= 60 ? "Altcoin đang đỡ yếu hơn hầu hết thời gian từ 2023, khi chúng thường thua BTC rất nặng." : R.score < 40 ? "Altcoin đang yếu hơn mức thường thấy trong 3 năm qua." : "Gần mức bình thường của 3 năm qua."}</div></div>
       <div class="ctx-card"><div class="note" style="margin:0">Điểm luân chuyển 1 năm qua (cao = tiền nghiêng sang altcoin)</div>
         <svg viewBox="0 0 ${W} ${H}" width="100%" height="110" preserveAspectRatio="none" style="margin-top:8px"><line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" stroke="var(--line)"/><polyline points="${pts}" fill="none" stroke="var(--s4)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
         <div class="ctx-ends"><span>${ctxDate(R.t[0])}</span><span>${ctxDate(R.asof)}</span></div></div></div>
-      <p class="note">Theo cách đo phổ biến (Blockchaincenter): từ 75% altcoin thắng BTC trong 90 ngày là mùa altcoin, từ 25% trở xuống là mùa BTC. Điểm luân chuyển xếp hạng so với 3 năm, nên "nghiêng altcoin" chỉ có nghĩa là altcoin đỡ yếu hơn mọi khi. Đây là mô tả trạng thái, chưa kiểm chứng khả năng báo trước.</p>`;
+      <p class="note">Theo cách đo phổ biến (Blockchaincenter): từ 75% altcoin thắng BTC trong 90 ngày là mùa altcoin, từ 25% trở xuống là mùa BTC. Điểm luân chuyển xếp hạng so với 3 năm và dùng tên vùng của Glassnode (BTC Season, BTC-led, Cân bằng, Alt-led, Altseason; Altseason từ 75): "Altseason" ở đây chỉ có nghĩa là altcoin đỡ yếu hơn mọi khi, còn altcoin thật sự thắng BTC hay không thì xem chỉ số mùa altcoin bên trên. Đây là mô tả trạng thái, chưa kiểm chứng khả năng báo trước.</p>`;
   }
   async function ctxLoad() {
     try {

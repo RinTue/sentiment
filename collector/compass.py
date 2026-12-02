@@ -45,7 +45,7 @@ LENSES = [
      "Như Glassnode: tỷ lệ lãi/lỗ đã chốt trên chuỗi (BGeometrics) và giá so với giá vốn thực (MVRV, Coin Metrics, trễ khoảng 1 tháng nhưng giá vốn đổi chậm)."),
     ("deriv", "Phái sinh", False, ["Xả đòn bẩy", "Nhẹ", "Cân bằng", "Nóng", "Quá nóng"],
      "Như Glassnode: funding, open interest so với vốn hoá, độ biến động kỳ vọng DVOL (Deribit). Chưa có chênh lệch hợp đồng quý và độ lệch quyền chọn."),
-    ("rot", "Luân chuyển", False, ["Mùa BTC", "Nghiêng BTC", "Cân bằng", "Nghiêng altcoin", "Mùa altcoin"],
+    ("rot", "Luân chuyển", False, ["BTC Season", "BTC-led", "Cân bằng", "Alt-led", "Altseason"],
      "Chỉ số mùa altcoin (bao nhiêu altcoin lớn thắng BTC trong 90 ngày) và 8 altcoin lớn nhất so với BTC 30 ngày."),
 ]
 HEAD_BANDS = ["Né rủi ro", "Phòng thủ", "Trung tính", "Tích cực", "Ưa rủi ro"]
@@ -323,8 +323,15 @@ def rank(s: dict, window: int | None = WIN, min_n: int = 180, invert: bool = Fal
     return out
 
 
-def band(v: float | None, names: list) -> str | None:
-    return None if v is None else names[min(4, int(v // 20))]
+# Mốc vùng riêng cho từng nhóm (mặc định 20/40/60/80). Luân chuyển theo cách gọi của Glassnode:
+# Glassnode ghi 70 là "Alt-led", 76 là "Altseason", nên vùng trên cùng bắt đầu từ 75; hai vùng dưới lấy đối xứng.
+CUTS = {"rot": [25, 40, 60, 75]}
+
+
+def band(v: float | None, names: list, cuts: list | None = None) -> str | None:
+    if v is None:
+        return None
+    return names[sum(v >= c for c in (cuts or [20, 40, 60, 80]))]
 
 
 # ---------------------------------------------------------------- tính la bàn
@@ -571,7 +578,7 @@ def run(px: dict, fng: dict, stab: dict, prem_daily: dict, cz: dict, wiki: dict,
             items.append({"key": k, "name": nm, "p": round(s[dd]), "raw": vfmt(raw.get(dd), kind),
                           "asof": datetime.fromtimestamp(dd, timezone.utc).strftime("%Y-%m-%d"), "d7": round(s[dd] - s[dd - 7 * DAY]) if dd - 7 * DAY in s else None})
         v = sc[lk]
-        lenses.append({"key": key, "name": name, "main": main, "bands": bands, "desc": desc, "score": round(v), "band": band(v, bands),
+        lenses.append({"key": key, "name": name, "main": main, "bands": bands, "desc": desc, "score": round(v), "band": band(v, bands, CUTS.get(key)), "cuts": CUTS.get(key),
                        "d7": round(v - sc[lk - 7 * DAY]) if lk - 7 * DAY in sc else None,
                        "asof": datetime.fromtimestamp(lk, timezone.utc).strftime("%Y-%m-%d"), "items": items})
 
