@@ -174,6 +174,12 @@ details.method summary { cursor: pointer; font-weight: 600; }
 .sig { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .sig li { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: .95rem; }
 .sig li .dot { transform: translateY(1px); }
+.fed-bars { display: grid; gap: 6px; margin: 0 0 12px; }
+.fed-b { display: grid; grid-template-columns: minmax(0, 15rem) 1fr 3.6rem; gap: 10px; align-items: center; font-size: .9rem; }
+.fed-b i { height: 10px; background: var(--line); border-radius: 2px; overflow: hidden; display: block; }
+.fed-b i b { display: block; height: 100%; background: var(--buoy); }
+.fed-b em { font-style: normal; text-align: right; font-weight: 700; }
+@media (max-width: 560px) { .fed-b { grid-template-columns: 1fr 3.4rem; } .fed-b i { grid-column: 1 / -1; grid-row: 2; } }
 .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 h4.ph { margin: 10px 0 6px; font-size: .9rem; display: flex; align-items: center; gap: 7px; }
 h4.ph::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--z2); }
@@ -865,6 +871,14 @@ section.panel.folded > h2 { margin-bottom: 0; }
       <div id="etf-box"><p class="loading">Đang tải…</p></div>
       <p class="note">Các quỹ ETF Bitcoin giao ngay (IBIT của BlackRock, FBTC của Fidelity, GBTC…) là kênh để tổ chức, quỹ hưu trí và nhà đầu tư qua tài khoản chứng khoán mua BTC; tiền vào ròng thì quỹ phải mua BTC thật, tiền ra ròng thì quỹ bán. Số mỗi phiên có sau khi thị trường Mỹ đóng cửa, tức sáng hôm sau giờ Việt Nam; thứ Bảy, Chủ nhật và ngày lễ Mỹ không có phiên. Hợp để xem xu hướng vài ngày đến vài tuần, không dùng để vào lệnh trong ngày. Nguồn: <a href="https://www.tftc.io/bitcoin-etf-flows" target="_blank" rel="noopener">The Commoner Bitcoin ETF Tracker của TFTC</a> (CC BY 4.0), tổng hợp từ SoSoValue và số công bố của các quỹ; khi TFTC chậm thì lấy tạm từ BGeometrics.</p>
     </section>
+    <section class="panel" id="alt-sec" hidden>
+      <h2>ETF Ethereum và Solana: tiền tổ chức có chuyển sang altcoin không</h2>
+      <div id="alt-box"></div>
+    </section>
+    <section class="panel" id="treas-sec" hidden>
+      <h2>Công ty niêm yết mua BTC</h2>
+      <div id="treas-box"></div>
+    </section>
     <section class="panel">
       <h2>Toàn cảnh thị trường crypto</h2>
       <div id="mw-box"><p class="loading">Đang tải…</p></div>
@@ -918,6 +932,10 @@ section.panel.folded > h2 { margin-bottom: 0; }
     <section class="panel">
       <h2>Thị trường thế giới</h2>
       <div id="world-box"><p class="loading">Đang tải…</p></div>
+    </section>
+    <section class="panel" id="fed-sec" hidden>
+      <h2>Lãi suất Fed: thị trường đang đặt cược gì</h2>
+      <div id="fed-box"></div>
     </section>
     <section class="panel" id="usd-sec" hidden>
       <h2>Đô la Mỹ và BTC</h2>
@@ -3189,7 +3207,8 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     try { ltRender(); } catch (e) { console.error(e); }
     try { rotRender(); } catch (e) { console.error(e); }
     try { const r = await fetch("data/marketwide.json?t=" + Date.now(), { cache: "no-store" }); CTX.mw = r.ok ? await r.json() : null; } catch (e) { CTX.mw = null; }
-    for (const f of [mwRender, calRender, bigRender, ctxEvLine, tickerRender]) { try { f(); } catch (e) { console.error(e); } }
+    try { const r = await fetch("data/soso.json?t=" + Date.now(), { cache: "no-store" }); CTX.soso = r.ok ? await r.json() : null; } catch (e) { CTX.soso = null; }
+    for (const f of [mwRender, calRender, bigRender, fedRender, altRender, treasRender, ctxEvLine, tickerRender]) { try { f(); } catch (e) { console.error(e); } }
   }
   /* ---------- Đô la Mỹ và BTC: nhóm hiện tại + bảng kiểm chứng từ 2015 (context.json → usd) ---------- */
   function usdRender() {
@@ -3210,6 +3229,64 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       <div class="tbl-wrap"><table class="ctx-tbl usd-tbl"><thead><tr><th rowspan="2">USD trong 3 tháng</th><th colspan="3">Số lần BTC cao hơn sau 90 ngày</th><th rowspan="2">Trung vị 90 ngày</th></tr><tr><th>2015–2021</th><th>2022–nay</th><th>Cả giai đoạn</th></tr></thead>
       <tbody>${U.rows.map((r) => `<tr class="${r.key === U.key ? "on" : ""}"><td>${esc(r.name)}${r.key === U.key ? ` <span class="fl-pill tone-warn" style="min-width:0;margin-left:6px">hiện tại</span>` : ""}</td><td>${cell(r.up_a)}</td><td>${cell(r.up_b)}</td><td><b>${cell(r.up_all)}</b></td><td>${r.med == null ? "–" : (r.med > 0 ? "+" : "") + vnN(r.med, 1) + "%"}</td></tr>`).join("")}</tbody></table></div>
       <p class="note">Chỉ số USD rộng của Fed (gần giống DXY nhưng gồm nhiều đồng tiền hơn). Các ngày liền nhau thuộc cùng một đợt, nên số đợt độc lập ở hai nhóm đầu–cuối chỉ khoảng 6–10: đủ để tham khảo, chưa chắc chắn. Telegram báo khi USD chuyển nhóm. Bảng tự tính lại mỗi ngày.</p>`;
+  }
+
+  /* ---------- SoSoValue: lãi suất Fed, ETF ETH/SOL, công ty mua BTC (data/soso.json) ---------- */
+  const pctR = (b) => vnN(b / 100, 2) + "%", rngR = (r) => { const [a, b] = r.split("-").map(Number); return `${vnN(a / 100, 2)}–${vnN(b / 100, 2)}%`; };
+  const bUsd = (v) => v == null ? "–" : Math.abs(v) >= 1e9 ? vnN(v / 1e9, 2) + " tỷ $" : vnN(v / 1e6, 0) + " triệu $";
+  function fedRender() {
+    const F = CTX.soso && CTX.soso.fed, box = $("fed-box"), sec = $("fed-sec");
+    if (!F || !F.meetings || !F.meetings.length || !box) return; sec.hidden = false;
+    const M = F.meetings, n = M[0], cur = F.cur, mid = cur ? (cur[0] + cur[1]) / 2 : null;
+    const outs = n.p.map((p, i) => ({ r: F.ranges[i], p })).filter((o) => o.p);
+    const lab = (r) => { if (mid == null) return rngR(r); const [a, b] = r.split("-").map(Number), d = Math.round(((a + b) / 2 - mid)); return d === 0 ? `Giữ nguyên ${rngR(r)}` : d > 0 ? `Tăng ${vnN(d / 100, 2)}%, lên ${rngR(r)}` : `Giảm ${vnN(-d / 100, 2)}%, xuống ${rngR(r)}`; };
+    const side = n.hike >= 60 ? "tăng" : n.cut >= 60 ? "giảm" : "giữ";
+    const pMain = side === "tăng" ? n.hike : side === "giảm" ? n.cut : n.hold;
+    const head = `Họp ${ddmm(n.d)}: thị trường đặt ${vnN(pMain, 0)}% khả năng ${side === "giữ" ? "giữ nguyên" : side} lãi suất`;
+    const last = M[M.length - 1], yr = M.find((m) => Date.parse(m.d) - Date.now() > 300 * 864e5) || last;
+    const dYr = mid != null ? Math.round(yr.exp - mid) : null;
+    const H = F.hist || [], h7 = H.length > 1 ? H.slice().reverse().find((h) => Date.parse(H.at(-1)[0]) - Date.parse(h[0]) >= 6 * 864e5) : null;
+    const tone = side === "tăng" ? "bad" : side === "giảm" ? "good" : "neutral";
+    box.innerHTML = `<h3 class="tone-${tone}" style="margin-top:0">${head}</h3>
+      <p class="hd-sub" style="margin:0 0 10px">${cur ? `Lãi suất hiện tại ${rngR(cur[0] + "-" + cur[1])}. ` : ""}${dYr != null ? `Đến cuộc họp ${ddmm(yr.d)}/${yr.d.slice(0, 4)}, thị trường kỳ vọng lãi suất ${dYr > 2 ? `cao hơn hiện nay khoảng ${vnN(dYr, 0)} điểm (≈ ${vnN(dYr / 25, 1)} lần tăng 0,25%)` : dYr < -2 ? `thấp hơn hiện nay khoảng ${vnN(-dYr, 0)} điểm (≈ ${vnN(-dYr / 25, 1)} lần giảm 0,25%)` : "gần như không đổi"}. ` : ""}${h7 && h7[3] != null ? `Một tuần trước, lãi suất kỳ vọng cho cuộc họp tới là ${pctR(h7[3])}, nay ${pctR(n.exp)}.` : ""}</p>
+      <div class="fed-bars">${outs.map((o) => `<div class="fed-b"><span>${lab(o.r)}</span><i><b style="width:${o.p}%"></b></i><em>${vnN(o.p, 1)}%</em></div>`).join("")}</div>
+      <div class="tbl-wrap"><table class="ctx-tbl"><thead><tr><th>Cuộc họp</th><th>Khả năng cao nhất</th><th>Lãi suất kỳ vọng</th>${mid != null ? "<th>So với hiện nay</th>" : ""}</tr></thead><tbody>
+      ${M.slice(0, 8).map((m) => { const i = m.p.reduce((b, v, j) => (v || 0) > (m.p[b] || 0) ? j : b, 0), d = mid != null ? Math.round(m.exp - mid) : null;
+        return `<tr><td>${ddmm(m.d)}/${m.d.slice(2, 4)}</td><td>${rngR(F.ranges[i])} <span class="note" style="margin:0">(${vnN(m.p[i], 0)}%)</span></td><td>${pctR(m.exp)}</td>${d != null ? `<td class="tone-${d > 2 ? "bad" : d < -2 ? "good" : "neutral"}">${d > 0 ? "+" : d < 0 ? "−" : ""}${vnN(Math.abs(d) / 100, 2)} điểm %</td>` : ""}</tr>`; }).join("")}</tbody></table></div>
+      <p class="note">Xác suất tính từ giá hợp đồng tương lai lãi suất (cùng cách làm với CME FedWatch), không phải dự báo của Fed. Lãi suất tăng làm đô la mạnh lên và tiền rẻ ít đi, thường bất lợi cho BTC; nhưng giá đã phản ánh kỳ vọng nên điều đáng chú ý là kỳ vọng thay đổi: xác suất tăng giảm dần là tin tốt cho BTC, kể cả khi lãi suất vẫn tăng. Nguồn: SoSoValue; lãi suất hiện tại từ FRED. Cập nhật ${F.as_of ? fmtTime(F.as_of) : "–"}.</p>`;
+  }
+  function altRender() {
+    const A = CTX.soso && CTX.soso.alt, box = $("alt-box"), sec = $("alt-sec");
+    if (!A || !A.ETH || !box) return; sec.hidden = false;
+    const B = (ETF.data && ETF.data.summary) || (S.sv && S.sv.L.etf && S.sv.L.etf.summary);
+    const rows = [["Bitcoin", B], ["Ethereum", A.ETH && A.ETH.summary], ["Solana", A.SOL && A.SOL.summary]].filter((r) => r[1] && r[1].date);
+    const rel = (E) => E.assets ? E.d30 / (E.assets * 1000) * 100 : null;
+    const sg = rows.map((r) => Math.sign(r[1].d30));
+    const btcOut = rows[0] && rows[0][0] === "Bitcoin" && rows[0][1].d30 < 0, altIn = rows.slice(1).filter((r) => r[1].d30 > 0).map((r) => r[0]);
+    const head = sg.every((x) => x < 0) ? "Tiền tổ chức rút khỏi cả BTC, ETH và SOL: chưa có dấu hiệu chuyển sang altcoin"
+      : sg.every((x) => x > 0) ? "Tiền tổ chức vào cả BTC, ETH và SOL"
+      : btcOut && altIn.length ? `Rút khỏi BTC nhưng vào ${altIn.join(", ")}: có dấu hiệu chuyển một phần sang altcoin` : "Dòng tiền ETF giữa các coin trái chiều";
+    const st = (E) => E.streak && E.streak.n >= 2 ? `${E.streak.sign < 0 ? "rút" : "vào"} ${E.streak.n} phiên liền` : "–";
+    const c = (v) => `<td class="tone-${v < 0 ? "bad" : v > 0 ? "good" : "neutral"}">${mUsd(v)}</td>`;
+    box.innerHTML = `<h3 style="margin-top:0">${head}</h3>
+      <div class="tbl-wrap"><table class="ctx-tbl"><thead><tr><th>ETF</th><th>Phiên gần nhất</th><th>7 ngày</th><th>30 ngày</th><th>30 ngày so với tài sản quỹ</th><th>Chuỗi</th><th>Tài sản quỹ</th></tr></thead><tbody>
+      ${rows.map(([n, E]) => { const r = rel(E); return `<tr><td><b>${n}</b></td>${c(E.flow).replace("</td>", ` <span class="note" style="margin:0">${ddmm(E.date)}</span></td>`)}${c(E.d7)}${c(E.d30)}<td class="tone-${r < 0 ? "bad" : "good"}">${r == null ? "–" : (r > 0 ? "+" : "−") + vnN(Math.abs(r), 1) + "%"}</td><td>${st(E)}</td><td>${E.assets ? vnN(E.assets, E.assets < 10 ? 2 : 1) + " tỷ $" : "–"}</td></tr>`; }).join("")}</tbody></table></div>
+      <p class="note">Cột "30 ngày so với tài sản quỹ" giúp so các quỹ có quy mô khác nhau: quỹ ETH nhỏ hơn quỹ BTC nhiều lần, nên cùng một lượng tiền rút thì tác động lớn hơn. Nếu tiền rút khỏi BTC trong khi vào ETH, SOL thì tổ chức đang chuyển sang altcoin (dấu hiệu "mùa altcoin"); rút khỏi tất cả là đang giảm rủi ro chung. Số phiên mới là số tạm. Nguồn: SoSoValue${A.ETH.summary && A.ETH.summary.n_days < 30 ? `; lịch sử ETH, SOL mới gom từ ${ddmm(A.ETH.days[0][0])} (API chỉ cho 1 tháng gần nhất, hệ thống tự cộng dồn tiếp)` : ""}.</p>`;
+  }
+  function treasRender() {
+    const T = CTX.soso && CTX.soso.treas, box = $("treas-box"), sec = $("treas-sec");
+    if (!T || !T.sum || !box) return; sec.hidden = false;
+    const X = T.sum, d30 = X.d30, E = (ETF.data && ETF.data.summary) || (S.sv && S.sv.L.etf && S.sv.L.etf.summary);
+    const lead = d30.top[0];
+    const head = d30.btc > 0 ? `30 ngày qua các công ty mua ${num(d30.btc)} BTC (≈ ${bUsd(d30.usd)})${lead && lead[2] / d30.btc > 0.6 ? `, phần lớn là ${esc(lead[1])}` : ""}` : "30 ngày qua không có công ty nào công bố mua thêm BTC";
+    const vsEtf = E && E.d30 < 0 && d30.usd > 0 ? ` Cùng kỳ, ETF rút ${bUsd(-E.d30 * 1e6)}: lượng công ty mua chỉ bù khoảng ${vnN(d30.usd / (-E.d30 * 1e6) * 100, 0)}%.` : "";
+    const k = (lab, w) => `<div class="kpi"><div class="l">${lab}</div><div class="v">${w.btc > 0 ? "+" : ""}${num(w.btc)} BTC</div><div class="s">≈ ${bUsd(w.usd)} · ${w.n} công ty mua${w.n_sell ? `, ${w.n_sell} bán` : ""}</div></div>`;
+    const lo = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10), R = (X.recent || []).filter((r) => r[0] >= lo);
+    box.innerHTML = `<h3 style="margin-top:0">${head}.</h3><p class="hd-sub" style="margin:0 0 10px">${vsEtf.trim()}</p>
+      <div class="kpis">${k("7 ngày", X.d7)}${k("30 ngày", X.d30)}${k("90 ngày", X.d90)}</div>
+      ${R.length ? `<h3>Các lần mua gần đây</h3><div class="tbl-wrap"><table class="ctx-tbl"><thead><tr><th>Ngày</th><th>Công ty</th><th>Mua thêm</th><th>Giá trị</th><th>Đang giữ</th></tr></thead><tbody>
+      ${R.map((r) => `<tr><td>${ddmm(r[0])}</td><td>${esc(r[2] || r[1])} <span class="note" style="margin:0">${esc(r[1])}</span></td><td class="tone-${r[3] > 0 ? "good" : "bad"}">${r[3] > 0 ? "+" : "−"}${num(Math.abs(r[3]))} BTC</td><td>${r[4] ? bUsd(r[4]) : "–"}</td><td>${num(r[5])} BTC</td></tr>`).join("")}</tbody></table></div>` : ""}
+      <p class="note">Các công ty niêm yết giữ BTC trong kho (Strategy của Michael Saylor, Metaplanet, Strive…) là nguồn mua lớn thứ hai sau ETF. Họ thường công bố sau khi mua vài ngày (Strategy công bố sáng thứ Hai giờ Mỹ), nên đây là số đã xảy ra, không phải tín hiệu tức thời. Đang theo dõi ${X.n_comp} công ty; tổng các công ty đã đọc đang giữ ${num(X.hold)} BTC${X.n_known < X.n_comp ? ` (đã đọc ${X.n_known}/${X.n_comp} công ty, hệ thống đọc dần mỗi giờ)` : ""}. Nguồn: SoSoValue, cập nhật ${fmtTime(Date.parse(CTX.soso.updated))}.</p>`;
   }
   /* ---------- Thay đổi so với hôm qua / 7 ngày (context.json → changes) ---------- */
   const CHG = { w: null };
@@ -3526,6 +3603,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     const ss = (D.soso || []).filter((x) => D.days.some((r) => r[0] === x));
     const ssNote = ss.length ? `<div class="msg" style="margin:0 0 10px">Phiên ${ss.map(ddmm).join(", ")} là số tạm từ SoSoValue (có sớm hơn TFTC vài giờ, chưa có chi tiết từng quỹ, có thể còn được các quỹ điều chỉnh); khi TFTC đăng số chốt sẽ tự thay.</div>` : "";
     box.innerHTML = stale + ssNote + bkNote + v + card;
+    try { altRender(); treasRender(); } catch (e) { /* bỏ qua */ }
     box.querySelectorAll(".etf-rg button").forEach((b) => b.addEventListener("click", () => { ETF.range = b.dataset.r; store.set("tamly-etf-range", ETF.range); box.querySelectorAll(".etf-rg button").forEach((x) => x.classList.toggle("on", x === b)); etfDraw(); }));
     etfDraw();
   }
