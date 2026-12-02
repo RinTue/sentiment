@@ -268,7 +268,8 @@ def ctx_lines(C: dict) -> list:
          f"• 1–2 năm tới: <b>{html.escape(H['long']['label'])}</b>",
          f"• Vĩ mô {S['macro']['score']}/100 ({CTX_STATE['macro'][b(S['macro']['score'])]}) · Cá mập {S['whale']['score']} ({CTX_STATE['whale'][b(S['whale']['score'])]})"
          f" · Định giá {S['value']['score']} ({CTX_STATE['value'][b(S['value']['score'])]})",
-         f"• Tâm lý đám đông: pha <b>{html.escape(P['name'])}</b>",
+         f"• Tâm lý đám đông (Dow): <b>đang ở pha {html.escape(P['name'])}</b>" + (f" từ {P['since'][8:10]}/{P['since'][5:7]}" if P.get("since") else "")
+         + (f"\n   Để sang pha {html.escape(P['names'][P['to']['next']][0])} cần: " + "; ".join(f"{html.escape(c['name'])} {html.escape(c['val'])} {'✅' if c['ok'] else '▫️'}" for c in P["to"]["conds"]) if P.get("to") else ""),
          f"• Dấu hiệu xu hướng đổi chiều đi lên: <b>{C['n_ok']}/3</b>" + "".join(f"\n   {'✅ đã đạt' if x['ok'] else '▫️ chưa đạt'}: {html.escape(x['name'])} ({html.escape(str(x.get('now', '')))})" for x in C["signals"])]
     EX = C.get("exit") or {}
     if EX.get("active"):

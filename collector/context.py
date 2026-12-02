@@ -65,6 +65,30 @@ PHASES = {   # khoá -> (tên, mô tả, màu)
     "pan": ("Hoảng loạn", "Giá rẻ nhưng còn rơi mạnh, cực sợ, bán tháo.", "#a371f7"),
 }
 ORDER = ["apa", "rec", "eu", "wk", "pan"]
+
+
+def phase_next(ph: str, n: dict) -> dict:
+    """Pha kế tiếp theo vòng Dow, các điều kiện còn thiếu và mức tiến tới (0–1). Dùng chung cho trang và Telegram."""
+    cl = lambda x: max(0.0, min(1.0, x))  # noqa: E731
+    w, v, f, dd = n["w"], n["volr"], n["fng"], n["dd"]
+    if ph == "pan":
+        conds = [("Fear & Greed (TB 7 ngày)", f"{f} (cần từ {FNG_PANIC})", f >= FNG_PANIC, cl(f / FNG_PANIC)),
+                 ("Biến động 30 ngày, hạng", f"{v} (cần dưới {VOL_PANIC})", v < VOL_PANIC, cl((100 - v) / (100 - VOL_PANIC)))]
+        nxt = "apa"
+    elif ph == "apa":
+        conds = [("Giá ÷ TB 200 tuần", f"{w:.2f} (cần từ {CHEAP:.2f})".replace(".", ","), w >= CHEAP, cl((w - 0.8) / (CHEAP - 0.8)))]
+        nxt = "rec"
+    elif ph == "rec":
+        conds = [("Giá ÷ TB 200 tuần", f"{w:.2f} (cần từ {EUPH_W:.2f})".replace(".", ","), w >= EUPH_W, cl((w - CHEAP) / (EUPH_W - CHEAP)))]
+        nxt = "eu"
+    elif ph == "eu":
+        conds = [("Cách đỉnh", f"{dd * 100:.0f}% (cần từ {DD_WEAK * 100:.0f}%)", dd <= DD_WEAK, cl(-dd / -DD_WEAK))]
+        nxt = "wk"
+    else:
+        conds = [("Giá ÷ TB 200 tuần", f"{w:.2f} (cần dưới {CHEAP:.2f})".replace(".", ","), w < CHEAP, cl((EUPH_W - w) / (EUPH_W - CHEAP)))]
+        nxt = "pan"
+    prog = sum(c[3] for c in conds) / len(conds)
+    return {"next": nxt, "prog": round(min(0.97, prog), 3), "conds": [{"name": a, "val": b, "ok": c} for a, b, c, _ in conds]}
 # Ngưỡng pha (cố định)
 CHEAP = 1.15       # giá ÷ trung bình 200 tuần dưới mức này là vùng rẻ
 EUPH_W = 2.2       # trên mức này là vùng hưng phấn
@@ -430,7 +454,7 @@ def run() -> dict:
             {"key": "fear", "name": "Hết cực sợ", "desc": f"Fear & Greed (trung bình 7 ngày) từ {FNG_PANIC} trở lên",
              "now": round(float(lr.fng)), "thr": FNG_PANIC, "ok": bool(lr.fng >= FNG_PANIC), "max": 100}]
     phase = {"key": ph, "name": PHASES[ph][0], "desc": PHASES[ph][1], "since": str(seg_start.date()), "asof": str(P.index[-1].date()),
-             "stats": pst, "episodes": eps[-8:], "cond": cond, "names": {k: list(v) for k, v in PHASES.items()}, "order": ORDER}
+             "stats": pst, "episodes": eps[-8:], "cond": cond, "now": (pn := {"w": round(float(lr.w), 3), "volr": round(float(lr.volr)), "fng": round(float(lr.fng)), "dd": round(float(lr.dd), 3)}), "to": phase_next(ph, pn), "names": {k: list(v) for k, v in PHASES.items()}, "order": ORDER}
 
     # Kết luận theo tầm nhìn
     m = sc["macro"]["score"]

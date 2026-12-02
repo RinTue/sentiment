@@ -699,6 +699,8 @@ section.panel.folded > h2 { margin-bottom: 0; }
 .cy-more { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 10px; } .cy-more > summary { cursor: pointer; font: 600 1.05rem var(--cond); color: var(--ink); }
 @media (max-width: 900px) { .cy-head { grid-template-columns: 1fr; } .cy-kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } .cy-title { font-size: 1.9rem; } }
 @media (max-width: 600px) { .cy-kpis { gap: 8px; } .cy-kpis > div { padding: 10px; } .cy-kpis b { font-size: 1.2rem; } .cy-kpis span { font-size: .74rem; } }
+.hd-next { font-size: .84rem; color: var(--ink-2); text-align: center; max-width: 440px; margin: 4px auto 0; }
+.hd-next b { display: block; color: var(--ink); font-weight: 600; } .hd-next span { display: block; } .hd-next span.ok { color: var(--good); }
 </style>
 </head>
 <body>
@@ -2912,11 +2914,12 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       o += `<path d="${arc(R, a0, a1)}" stroke="${on ? "var(--buoy)" : tint[ti++ % 4]}" stroke-width="34" fill="none"/>`;
       o += `<text x="${tx.toFixed(1)}" y="${(ty + 6).toFixed(1)}" text-anchor="middle" class="hd-dl${on ? " on" : ""}">${esc(P.names[k][0])}</text>`;
     });
-    const ia = P.order.indexOf(P.key), [nx, ny] = pt(R - 78, ia * seg + seg / 2);
+    const ia = P.order.indexOf(P.key), pr = P.to && P.to.prog != null ? P.to.prog : 0.5, [nx, ny] = pt(R - 78, ia * seg + 6 + pr * (seg - 12));
     const todayVN = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
     const days = Math.max(1, Math.round((Date.parse(todayVN) - Date.parse(P.since)) / 864e5) + 1);
     o += `<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--buoy)" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="9" fill="var(--ink)"/>`;
-    o += `<text x="${cx}" y="${cy + 42}" text-anchor="middle" class="hd-dc">ngày thứ ${days} của pha</text><text x="${cx}" y="${cy + 64}" text-anchor="middle" class="hd-dc" style="font-size:12px;opacity:.75">từ ${ctxDate(P.since)} · xác định đến ${ctxDate(P.asof || CTX.C.asof)}</text></svg>`;
+    o += `<text x="${cx}" y="${cy + 42}" text-anchor="middle" class="hd-dc">ngày thứ ${days} của pha</text><text x="${cx}" y="${cy + 64}" text-anchor="middle" class="hd-dc" style="font-size:12px;opacity:.75">từ ${ctxDate(P.since)} · xác định đến ${ctxDate(P.asof || CTX.C.asof)}</text></svg>
+      ${P.to ? `<div class="hd-next"><b>Kim nhích dần về pha ${esc(P.names[P.to.next][0])}</b> khi đủ điều kiện:${P.to.conds.map((c) => `<span class="${c.ok ? "ok" : ""}">${c.ok ? "✓" : "○"} ${esc(c.name)}: ${esc(c.val)}</span>`).join("")}</div>` : ""}`;
     return o;
   }
   function hdGauge(v, name, word, d7, href, inv) {
