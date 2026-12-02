@@ -171,6 +171,35 @@ def etf_line(latest: dict) -> str | None:
     return t + f"; 7 ngày {mflow(E['d7'])}, 30 ngày {mflow(E['d30'])}"
 
 
+def fed_line(latest: dict) -> str | None:
+    n = (latest.get("soso") or {}).get("fed_next")
+    if not n or n.get("hike") is None:
+        return None
+    d = datetime.strptime(n["d"], "%Y-%m-%d")
+    side = "tăng" if n["hike"] >= 60 else "giảm" if n["cut"] >= 60 else None
+    p = n["hike"] if side == "tăng" else n["cut"] if side == "giảm" else None
+    return (f"Fed họp {d:%d/%m}: thị trường đặt {vn(p)}% khả năng {side} lãi suất" if side
+            else f"Fed họp {d:%d/%m}: chưa rõ (tăng {vn(n['hike'])}%, giữ {vn(n['hold'])}%, giảm {vn(n['cut'])}%)")
+
+
+def fed_band(n: dict) -> str:
+    """Nhóm kỳ vọng cho cuộc họp tới: gần chắc tăng / nghiêng tăng / chưa rõ / nghiêng giảm / gần chắc giảm."""
+    h, c = n.get("hike") or 0, n.get("cut") or 0
+    if h >= 85:
+        return "h2"
+    if h >= 60:
+        return "h1"
+    if c >= 85:
+        return "c2"
+    if c >= 60:
+        return "c1"
+    return "mid"
+
+
+FED_BAND = {"h2": "gần như chắc chắn tăng", "h1": "nghiêng về tăng", "mid": "chưa rõ hướng", "c1": "nghiêng về giảm", "c2": "gần như chắc chắn giảm"}
+FED_ORD = ["c2", "c1", "mid", "h1", "h2"]
+
+
 def compass_line(latest: dict) -> str | None:
     C = (latest.get("history_test") or {}).get("compass") or {}
     hd = C.get("head")
@@ -211,6 +240,9 @@ def summary_lines(latest: dict) -> list:
     el = etf_line(latest)
     if el:
         L.append("• " + el)
+    fl = fed_line(latest)
+    if fl:
+        L.append("• " + fl)
     cl = compass_line(latest)
     if cl:
         L.append("• " + cl)
@@ -436,6 +468,35 @@ def run(latest: dict) -> dict:
                          + (" Bằng chứng mạnh nhất trong các nhóm USD." if U["key"] == "dn3" else " Bằng chứng yếu hơn chiều USD giảm." if U["key"] == "up3" else "")))
         st["ctx"] = {"usd": U.get("key"), "asof": C["asof"], "sig": now_sig, "phase": now_ph, "exk": int((C.get("exit") or {}).get("k", 0)) if (C.get("exit") or {}).get("active") else 0}
 
+    # 3b2) kỳ vọng lãi suất Fed (SoSoValue): đổi nhóm cho cùng cuộc họp tới, hoặc lãi suất kỳ vọng sau 1 năm lệch từ 0,25 điểm %
+    try:
+        SJ = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "soso.json"), encoding="utf-8")).get("fed") or {}
+    except (OSError, ValueError):
+        SJ = {}
+    ms = SJ.get("meetings") or []
+    if ms and ms[0].get("hike") is not None:
+        n, old = ms[0], st.get("fed") or {}
+        b = fed_band(n)
+        end = (SJ.get("hist") or [[None] * 6])[-1]
+        exp_end, end_d = end[4], end[5]
+        lines = []
+        if old.get("d") == n["d"] and old.get("band") and old["band"] != b:
+            up = FED_ORD.index(b) > FED_ORD.index(old["band"])
+            lines.append(f"Họp {n['d'][8:10]}/{n['d'][5:7]}: từ “{FED_BAND[old['band']]}” sang <b>“{FED_BAND[b]}”</b> "
+                         f"(tăng {vn(n['hike'])}%, giữ {vn(n['hold'])}%, giảm {vn(n['cut'])}%).")
+        ref = old.get("exp_end")
+        if ref is not None and exp_end is not None and abs(exp_end - ref) >= 25:
+            lines.append(f"Lãi suất kỳ vọng đến {end_d[8:10]}/{end_d[5:7]}/{end_d[:4]}: {vn(ref / 100, 2)}% → <b>{vn(exp_end / 100, 2)}%</b> "
+                         f"({'thêm' if exp_end > ref else 'bớt'} khoảng {vn(abs(exp_end - ref) / 25, 1)} lần thay đổi 0,25%).")
+            up = exp_end > ref
+        if lines:
+            msgs.append(("ctx:fed", ("🏦 <b>Kỳ vọng lãi suất Fed nghiêng về thắt chặt hơn</b>" if up else "🏦 <b>Kỳ vọng lãi suất Fed dịu đi</b>") + "\n"
+                         + "\n".join(lines) + ("\nLãi suất kỳ vọng cao hơn thường bất lợi cho BTC." if up
+                                                else "\nKỳ vọng thắt chặt giảm thường là tin tốt cho BTC, kể cả khi Fed vẫn tăng lãi suất.")))
+        if ref is not None and exp_end is not None and abs(exp_end - ref) >= 25:
+            ref = exp_end
+        st["fed"] = {"d": n["d"], "band": b, "exp_end": exp_end if ref is None else ref}
+
     # 3c) sự kiện crypto / luật lệ nhập tay (data/events_manual.json): nhắc trước 3 ngày, mỗi sự kiện một lần
     for e in manual_events():
         dd = (datetime.strptime(e["date"], "%Y-%m-%d").date() - vnow.date()).days
@@ -508,6 +569,9 @@ def run(latest: dict) -> dict:
         el = etf_line(latest)
         if el:
             L.append("• " + el)
+        fl = fed_line(latest)
+        if fl:
+            L.append("• " + fl)
         M_ = (load_mw().get("mkt") or {})
         if M_.get("head"):
             L.append(f"• Toàn thị trường: {html.escape(M_['head'])} {html.escape(M_.get('detail') or '')}")
