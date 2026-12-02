@@ -674,6 +674,31 @@ section.panel.folded > h2 { margin-bottom: 0; }
 .hd-h1 span { white-space: nowrap; }
 #pos-fund-title, #prem-title, #stable-title { font-size: 1.12rem; line-height: 1.25; }
 #pos-fund-title small, #prem-title small, #stable-title small { display: block; font: 400 .8rem var(--font); color: var(--ink-3); margin-top: 2px; }
+.cy-sec .hlm-card { background: var(--panel); border: 1px solid var(--line); }
+.cy-sec .hlm-head { color: var(--ink); } .cy-sec .hlm-head b { font: 700 1.15rem var(--cond); }
+.cy-sec .hlm-ctl button { background: var(--panel-2); color: var(--ink-2); border-color: var(--line); }
+.cy-sec .hlm-ctl button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.cy-sec > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.cy-row { border-color: var(--line); background: var(--panel-2); color: var(--ink); }
+.cy-tl span { color: #fff; } .cy-tl .a { background: #3a9a6c; } .cy-tl .b { background: #d9962b; } .cy-tl .r { background: #e0592a; } .cy-tl .live { outline: 2px solid var(--ink); }
+:root[data-theme="dark"] .cy-tl span { color: #14181b; } :root[data-theme="dark"] .cy-tl .a { background: #6fbf8a; } :root[data-theme="dark"] .cy-tl .b { background: #e8a23e; } :root[data-theme="dark"] .cy-tl .r { background: #f2703f; color: #fff; }
+.cy-bar .a { background: #3a9a6c; color: #fff; } .cy-bar .b { background: #d9962b; }
+.c-acc { color: #3a9a6c; } .c-boom { color: #c4841f; } .c-bear { color: var(--buoy); }
+.cy-head { display: grid; grid-template-columns: minmax(0,1fr) 320px; gap: 28px; align-items: center; margin-bottom: 14px; }
+.cy-title { font: 700 2.4rem/1.05 var(--cond); margin: 0 0 8px; } .cy-title span { color: #3a9a6c; }
+.cy-lead { margin: 0; color: var(--ink-2); max-width: 70ch; }
+.cy-now { border: 1.5px solid var(--buoy); background: var(--bad-bg); padding: 12px 14px; } .cy-now.boom { border-color: #d9962b; background: var(--warn-bg); }
+.cy-now b { font: 700 .95rem var(--cond); color: var(--buoy); } .cy-now.boom b { color: #c4841f; }
+.cy-prog { height: 8px; background: var(--panel); border-radius: 4px; margin: 8px 0 6px; overflow: hidden; } .cy-prog i { display: block; height: 100%; background: linear-gradient(90deg, #d9962b, var(--buoy)); }
+.cy-now span { font-size: .84rem; color: var(--ink-2); }
+.cy-kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+.cy-kpis > div { background: var(--panel-2); border: 1px solid var(--line); padding: 12px 14px; }
+.cy-kpis small { display: block; font-size: .78rem; color: var(--ink-3); } .cy-kpis b { display: block; font: 700 1.6rem/1.2 var(--cond); margin: 4px 0 2px; } .cy-kpis span { font-size: .8rem; color: var(--ink-2); }
+.cy-chk { font-size: .88rem; color: var(--ink-2); margin: 12px 0; }
+.cy-tgs { display: flex; gap: 8px; flex-wrap: wrap; }
+.cy-more { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 10px; } .cy-more > summary { cursor: pointer; font: 600 1.05rem var(--cond); color: var(--ink); }
+@media (max-width: 900px) { .cy-head { grid-template-columns: 1fr; } .cy-kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } .cy-title { font-size: 1.9rem; } }
+@media (max-width: 600px) { .cy-kpis { gap: 8px; } .cy-kpis > div { padding: 10px; } .cy-kpis b { font-size: 1.2rem; } .cy-kpis span { font-size: .74rem; } }
 </style>
 </head>
 <body>
@@ -916,13 +941,13 @@ section.panel.folded > h2 { margin-bottom: 0; }
 
   <!-- ================= DÀI HẠN (chu kỳ + định giá) ================= -->
   <div class="tabpanel" data-panel="cycle" role="tabpanel" hidden>
+    <section class="panel cy-sec">
+      <h2>Chu kỳ halving 4 năm</h2>
+      <div id="cy-box"><p class="loading">Đang tải…</p></div>
+    </section>
     <section class="panel">
       <h2>Định giá on-chain: rẻ hay đắt cho 1–2 năm</h2>
       <div id="lt-val"><p class="loading">Đang tải…</p></div>
-    </section>
-    <section class="panel">
-      <h2>Chu kỳ halving: đang ở đâu, các lần trước ra sao</h2>
-      <div id="cy-box"><p class="loading">Đang tải…</p></div>
     </section>
   </div>
 
@@ -2381,8 +2406,13 @@ if (typeof module !== "undefined") module.exports = ENGINE;
   document.querySelectorAll("#hl-tabs button").forEach((b) => b.addEventListener("click", () => { HL.coin = b.dataset.coin; renderWhales(); }));
   /* ---------- Chu kỳ halving ---------- */
   // Máy chủ chỉ lưu giá đóng cửa theo ngày (data/cycles.json) và ngày halving; đáy, đỉnh, tỷ lệ, dự phóng tính ở đây.
-  const CY = { J: null, loaded: false, err: null, proj: store.get("tamly-cy-proj", true) !== false, alt: false, c1: null, c2: null, pending: false };
+  const CY = { J: null, loaded: false, err: null, proj: store.get("tamly-cy-proj", true) !== false, alt: false, c1: null, c2: null, pending: false, mode: store.get("tamly-cy-mode", "sch") };
   const CYC = { g: "#c9ced6", o: "#f5a524", l: "#b7f34d", acc: "#9ad84a", boom: "#f0a43a", bear: "#ef5b6b" };
+  function cyPal() {   // màu biểu đồ chu kỳ theo nền đang dùng
+    const dark = document.documentElement.dataset.theme === "dark", cs = getComputedStyle(document.documentElement), v = (k) => cs.getPropertyValue(k).trim();
+    Object.assign(CYC, dark ? { g: "#c9ced6", o: "#f5a524", l: "#b7f34d", acc: "#6fbf8a", boom: "#e8a23e", bear: "#f2703f" } : { g: "#7b8fa1", o: "#d9962b", l: "#2b7a5c", acc: "#3a9a6c", boom: "#d9962b", bear: "#e0592a" });
+    return { bg: v("--panel") || "#fff", ink: v("--ink"), ink2: v("--ink-2"), ink3: v("--ink-3"), line: v("--line"), tip: v("--panel"), lbl: dark ? "rgba(15,31,44,.85)" : "rgba(255,255,255,.92)", band: dark ? "rgba(255,255,255,.03)" : "rgba(18,48,74,.035)" };
+  }
   const kUsd = (v) => v == null ? "–" : v >= 1000 ? num(v / 1000, v >= 1e5 ? 0 : 1) + "K $" : num(v, v < 10 ? 2 : 0) + " $";
   async function cyLoad() {
     CY.loaded = true;
@@ -2488,14 +2518,23 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       chk = `Đã qua mốc đáy dự phóng (${d(pb.bot)}) <b>${past} ngày</b>. Giá thấp nhất từ đỉnh vẫn là <b>${kUsd(M.lowPx)}</b> ngày ${d(lowI)} (đỉnh + ${lowI - cur.p} ngày)` +
         (gap > 30 ? `, sớm hơn dự phóng ${gap} ngày. Nếu đó là đáy thật thì pha giảm lần này chỉ dài ${lowI - cur.p} ngày, ngắn hơn hẳn các lần trước (${M.bears.join(", ")} ngày): mô hình chu kỳ đang lệch. Nếu giá thủng ${kUsd(M.lowPx)} thì đáy mới sẽ gần mốc dự phóng hơn.` : `, khớp với dự phóng. Đáy chỉ được xác nhận khi giá đã tăng trở lại rõ ràng.`);
     }
-    const phase = today <= cur.p ? "Bùng nổ" : "Giảm giá (đáy chưa xác nhận)";
-    const v = `<div class="liq-verdict ${today > cur.p ? "neg" : "pos"}"><p class="big">Halving + ${hNow} ngày · ${phase}</p>
-      <p>Đỉnh chu kỳ này: <b>${kUsd(M.pHi(cur.p))}</b> ngày ${d(cur.p)}, cách đây ${sincePeak} ngày. Giá hiện tại ${kUsd(P[today])}, thấp hơn đỉnh ${num(Math.abs(P[today] / M.pHi(cur.p) - 1) * 100, 0)}%.</p>
-      <p><b>Kiểm tra dự phóng:</b> ${chk}</p>
-      <p class="note" style="margin:6px 0 0">Halving tới ${M.fut[0] ? d(M.fut[0].i) : "–"} nếu mỗi khối đúng 10 phút; theo tốc độ khối thực tế hiện nay là ${M.fut[0] && M.fut[0].live ? M.fut[0].live.split("-").reverse().join("/") : "–"} (khối ${M.fut[0] ? num(M.fut[0].block) : "–"}, còn ${CY.J.blocks ? num(CY.J.blocks.next[0].blocks_left) : "–"} khối, mỗi khối khoảng ${CY.J.blocks ? num(CY.J.blocks.sec_per_block / 60, 1) : "10"} phút).</p></div>`;
-    const tog = `<div class="hlm-ctl etf-rg cy-tog"><button type="button" data-k="alt" class="${CY.alt ? "" : "on"}">Đỉnh ${d(cyModel(CY.J, false).cur.p)}</button><button type="button" data-k="alt2" class="${CY.alt ? "on" : ""}">Đỉnh ${d(cyModel(CY.J, true).cur.p)}</button><button type="button" data-k="proj" class="${CY.proj ? "on" : ""}">${CY.proj ? "Ẩn dự phóng" : "Hiện dự phóng"}</button></div>`;
-    const card2 = `<div class="hlm-card"><div class="hlm-head etf-head"><b>Toàn cảnh các chu kỳ</b>${tog}</div>
-      <div class="etf-sub">Giá đóng cửa theo ngày, thang log; đáy và đỉnh theo giá thấp/cao nhất trong ngày (${esc(CY.J.hl_src || "giá đóng cửa")}). Xanh: tích luỹ (đáy → halving) · cam: bùng nổ (halving → đỉnh) · đỏ: giảm giá (đỉnh → đáy). Đường đứt: các kịch bản dự phóng, nối thẳng giữa các mốc (không phải đường giá dự báo); vạch chấm là mốc thời gian, vùng mờ là khoảng sai số.</div>
+    const nb = M.cyc.filter((c) => c.bear != null), ratio = num(M.r * 100, 0) + " / " + num(100 - M.r * 100, 0);
+    const inBear = today > cur.p, prog = Math.min(1.25, sincePeak / M.bAvg);
+    const stage = !inBear ? ["Bùng nổ", "Giá đang trong pha tăng sau halving"] : today < M.early[0].bot ? ["Giảm giá", `Còn ${Math.round(M.early[0].bot - today)} ngày tới vùng đáy dự phóng`] : today <= M.late[0].bot ? ["Vùng đáy dự phóng", `Đáy dự phóng ${d(pb.bot)}, ±${err} ngày`] : ["Qua vùng đáy dự phóng", `Đáy chưa xác nhận; thấp nhất ${kUsd(M.lowPx)} ngày ${d(lowI)}`];
+    const nh = M.fut[0], hLeft = nh ? Math.round(nh.i - today) : null;
+    const v = `<div class="cy-head"><div><h3 class="cy-title">Chu kỳ Bitcoin <span>${ratio}</span></h3>
+        <p class="cy-lead">Mỗi chu kỳ có 3 pha: <b class="c-acc">Tích luỹ</b> (đáy → halving), <b class="c-boom">Bùng nổ</b> (halving → đỉnh) và <b class="c-bear">Giảm giá</b> (đỉnh → đáy mới). Hai pha đầu dài gần bằng nhau (trung bình ${ratio}), và halving là mốc cố định để đo.</p></div>
+      <div class="cy-now ${inBear ? "bear" : "boom"}"><b>Pha hiện tại · ${inBear ? "Giảm giá" : "Bùng nổ"}</b><div class="cy-prog"><i style="width:${Math.min(100, prog * 100)}%"></i></div><span>${inBear ? `${sincePeak} / ~${Math.round(M.bAvg)} ngày của một pha giảm giá trung bình` : `Halving + ${hNow} ngày`}</span></div></div>
+      <div class="cy-kpis">
+        <div><small>Giai đoạn</small><b>${stage[0]}</b><span>${stage[1]}</span></div>
+        <div><small>Từ đỉnh ${my(cur.p)}</small><b>${sincePeak} ngày</b><span>Hai lần trước: ${nb.map((c) => c.bear).join(" và ")} ngày</span></div>
+        <div><small>Giá so với đỉnh</small><b>${pct((P[today] / M.pHi(cur.p) - 1) * 100, 0)}</b><span>${kUsd(P[today])} · hai lần trước giảm ${nb.map((c) => num(-c.dd * 100, 0) + "%").join(" và ")}</span></div>
+        <div><small>Halving ${nh ? ds(nh.i).slice(0, 4) : ""}</small><b>${hLeft != null ? `còn ${hLeft} ngày` : "–"}</b><span>Khoảng ${nh ? my(nh.i) : "–"} · ước tính 10 phút/khối</span></div>
+      </div>
+      <p class="cy-chk"><b>Kiểm tra dự phóng:</b> ${chk}</p>`;
+    const tog = `<div class="hlm-ctl etf-rg cy-tog"><button type="button" data-k="sch" class="${CY.mode === "sch" ? "on" : ""}">Sơ đồ thời gian</button><button type="button" data-k="log" class="${CY.mode === "log" ? "on" : ""}">Giá thật · log</button></div><div class="hlm-ctl etf-rg cy-tog"><button type="button" data-k="alt" class="${CY.alt ? "" : "on"}">Đỉnh ${d(cyModel(CY.J, false).cur.p)}</button><button type="button" data-k="alt2" class="${CY.alt ? "on" : ""}">Đỉnh ${d(cyModel(CY.J, true).cur.p)}</button><button type="button" data-k="proj" class="${CY.proj ? "on" : ""}">${CY.proj ? "Ẩn dự phóng" : "Hiện dự phóng"}</button></div>`;
+    const card2 = `<div class="hlm-card"><div class="hlm-head etf-head"><b>Toàn cảnh ${M.cyc.length + (CY.proj ? M.mid.length : 0)} chu kỳ</b><div class="cy-tgs">${tog}</div></div>
+      <div class="etf-sub">${CY.mode === "sch" ? `Sơ đồ thời gian: mỗi chu kỳ vẽ cùng chiều cao từ đáy lên đỉnh để thấy nhịp 4 năm; hình dạng bên trong vẫn theo giá thật. Đường đứt: dự phóng thời gian (độ cao chỉ minh hoạ, không phải giá). Bấm "Giá thật · log" để xem giá và 3 kịch bản giá.` : `Giá đóng cửa theo ngày, thang log; đáy và đỉnh theo giá thấp/cao nhất trong ngày (${esc(CY.J.hl_src || "giá đóng cửa")}). Xanh: tích luỹ (đáy → halving) · cam: bùng nổ (halving → đỉnh) · đỏ: giảm giá (đỉnh → đáy). Đường đứt: các kịch bản dự phóng, nối thẳng giữa các mốc (không phải đường giá dự báo); vạch chấm là mốc thời gian, vùng mờ là khoảng sai số.`}</div>
       <div id="cy-c2" style="height:${innerWidth < 560 ? 340 : 440}px"></div><div id="cy-tl" class="cy-tl"></div><div class="etf-sub" style="margin-top:4px">Số ngày của từng pha, thẳng hàng với trục thời gian phía trên; ô sọc là dự phóng, ô viền trắng là pha đang diễn ra.</div></div>`;
     const card1 = `<div class="hlm-card" style="margin-top:14px"><div class="hlm-head"><b>Chồng ${M.cyc.length} chu kỳ lên nhau</b></div>
       <div class="etf-sub">Căn mọi chu kỳ về cùng ngày halving. Trục dọc: 0 là đáy, 1 là đỉnh của từng chu kỳ (thang log), để so hình dạng chứ không so giá. Tỷ lệ thời gian đáy → halving / halving → đỉnh trung bình ${num(M.r * 100, 1)} / ${num(100 - M.r * 100, 1)}.</div>
@@ -2534,19 +2573,79 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       <p class="note">Cách tính: mức tăng từ đáy lên đỉnh ${M.cyc.map((c) => "×" + num(c.gain, 0)).join(" → ")}; tính theo log, mỗi chu kỳ chỉ còn ${M.dec.map((x) => num(x, 2)).join(" và ")} lần chu kỳ trước, nên lần tới khoảng ×${num(Math.exp(Math.log(M.cyc.at(-1).gain) * M.decM), 1)} (từ ×${num(Math.exp(Math.log(M.cyc.at(-1).gain) * Math.min(...M.dec)), 1)} đến ×${num(Math.exp(Math.log(M.cyc.at(-1).gain) * Math.max(...M.dec)), 1)}). Mức giảm từ đỉnh xuống đáy ${M.dds.map((x) => num(x * 100, 0) + "%").join(" → ")}, kéo tiếp xu hướng ra khoảng ${num(M.ddTr * 100, 0)}%. ${M.aDone ? "Giá đã xuống tới vùng đáy của kịch bản A." : `${A.late ? "Mốc đáy dự phóng " + d(M.mid[0].bot) + " đã qua mà giá chưa xuống vùng này, nên nếu kịch bản A xảy ra thì đáy sẽ muộn hơn dự phóng thời gian và các mốc sau lùi theo. " : ""}Kịch bản A cần giá giảm thêm ${num((1 - A.botHi / P[today]) * 100, 0)}–${num((1 - A.botLo / P[today]) * 100, 0)}% từ giá hiện tại; nếu giá không thủng ${kUsd(M.lowPx)} thì kịch bản B đúng hơn.`}</p>
       ${M.wr.length && M.wNow ? `<p class="note"><b>Kịch bản C:</b> đáy các chu kỳ trước so với trung bình 200 tuần lúc đó: ${M.wr.map((x) => `${my(x.i)} ${num((x.r - 1) * 100, 0)}%`).join(", ")}. Trung bình 200 tuần hiện nay khoảng ${kUsd(M.wNow)}; nếu đáy lần này cũng lệch như vậy thì rơi vào ${rng(M.wNow * Math.min(...M.wr.map((x) => x.r)), M.wNow * Math.max(...M.wr.map((x) => x.r)))}.</p>` : ""}
       ${pb2 ? `<p class="note"><b>Thử lại với quá khứ:</b> đứng ở đáy ${d(cur.b)}, cách này đoán đỉnh chu kỳ này khoảng ${kUsd(pb2.predPeak)} (thật ${kUsd(pb2.realPeak)}, lệch ${num((pb2.predPeak / pb2.realPeak - 1) * 100, 0)}%); đứng ở đỉnh ${d(M.cyc.at(-2).p)}, đoán đáy khoảng ${kUsd(pb2.predBot)} (thật ${kUsd(pb2.realBot)}, lệch ${num((pb2.predBot / pb2.realBot - 1) * 100, 0)}%). Giá sai nhiều hơn thời gian; chỉ có 3–4 điểm để kéo xu hướng, nên coi đây là vùng tham khảo, không phải mục tiêu giá.</p>` : ""}</div>`;
-    box.innerHTML = v + card2 + priceBox + card1 + tbl + `<h3 style="margin-top:16px">Dự phóng thời gian được tính thế nào</h3>` + steps;
+    box.innerHTML = v + card2 + card1 + `<details class="cy-more"><summary>Dự phóng giá: ${M.C ? 3 : 2} kịch bản (ngoại suy thô, độ tin cậy thấp)</summary>${priceBox}</details>`
+      + `<details class="cy-more"><summary>Đo lại từng chu kỳ và cách tính dự phóng thời gian</summary>${tbl}<h3 style="margin-top:16px">Dự phóng thời gian được tính thế nào</h3>${steps}</details>`;
     box.querySelectorAll(".cy-tog button").forEach((b) => b.addEventListener("click", () => {
-      if (b.dataset.k === "proj") { CY.proj = !CY.proj; store.set("tamly-cy-proj", CY.proj); } else CY.alt = b.dataset.k === "alt2";
+      if (b.dataset.k === "proj") { CY.proj = !CY.proj; store.set("tamly-cy-proj", CY.proj); }
+      else if (b.dataset.k === "sch" || b.dataset.k === "log") { CY.mode = b.dataset.k; store.set("tamly-cy-mode", CY.mode); }
+      else CY.alt = b.dataset.k === "alt2";
       renderCycle();
     }));
     CY.M = M; cyDraw();
+  }
+  /* ---------- Sơ đồ thời gian: mỗi chu kỳ là một nhịp lên xuống cùng chiều cao, nối liền nhau; giá thật vẫn quyết định hình dạng bên trong nhịp ---------- */
+  function cySchematic(M, PL, ec, narrow, ts, first, endProj, todayLine) {
+    const { P, today, cyc, cur, ds } = M, d = (i) => ds(i).split("-").reverse().join("/"), my = (i) => `${+ds(i).slice(5, 7)}/${ds(i).slice(0, 4)}`;
+    const L = (v) => Math.log(v);
+    const base = [0];
+    const bn = cyc.filter((c) => c.e != null).map((c) => (L(M.pLo(c.e)) - L(M.pLo(c.b))) / (L(M.pHi(c.p)) - L(M.pLo(c.b))));
+    cyc.forEach((c, k) => { if (k + 1 < cyc.length) base.push(base[k] + (L(M.pLo(cyc[k + 1].b)) - L(M.pLo(c.b))) / (L(M.pHi(c.p)) - L(M.pLo(c.b)))); });
+    const Y = (k, i) => base[k] + (L(P[i]) - L(M.pLo(cyc[k].b))) / (L(M.pHi(cyc[k].p)) - L(M.pLo(cyc[k].b)));
+    const acc = [], boom = [], bear = [], push = (arr, k, a, b) => { for (let i = a; i <= b; i += 2) arr.push([ts(i), Y(k, i)]); arr.push([ts(b), Y(k, b)], [ts(b), null]); };
+    cyc.forEach((c, k) => { push(acc, k, c.b, c.h); push(boom, k, c.h, c.p); push(bear, k, c.p, k + 1 < cyc.length ? cyc[k + 1].b : today); });
+    const yNow = Y(cyc.length - 1, today), kc = cyc.length - 1, avgB = bn.reduce((a, b) => a + b, 0) / bn.length;
+    const pts = [], marks = [];
+    cyc.forEach((c, k) => {
+      pts.push({ coord: [ts(c.b), base[k]], name: `ĐÁY ${my(c.b)}\n${kUsd(M.pLo(c.b))}${k ? ` · ${pct(cyc[k - 1].dd * 100, 0)}` : ""}`, itemStyle: { color: CYC.acc }, label: { position: "bottom" } });
+      pts.push({ coord: [ts(c.p), base[k] + 1], name: `ĐỈNH ${my(c.p)}\n${kUsd(M.pHi(c.p))} · ×${num(c.gain, 0)}`, itemStyle: { color: PL.bg, borderColor: PL.ink, borderWidth: 2 }, label: { position: "top" } });
+      pts.push({ coord: [ts(c.h), Y(k, c.h)], name: "₿", symbolSize: 18, itemStyle: { color: CYC.o, borderColor: PL.bg, borderWidth: 1.5 }, label: { position: "inside", color: "#14181b", fontWeight: 800, fontSize: 12, fontFamily: "Arial, sans-serif", backgroundColor: "transparent", padding: 0 } });
+      pts.push({ coord: [ts(c.h), Y(k, c.h)], name: `${num(c.ratio, 1)}%`, symbolSize: 0, label: { position: "right", distance: 12, color: PL.ink2, fontSize: 10 } });
+    });
+    pts.push({ coord: [ts(today), yNow], name: narrow ? "Hôm nay" : `Bạn đang ở đây\n${d(today)}`, symbolSize: 12, itemStyle: { color: PL.ink, borderColor: PL.bg, borderWidth: 2 }, label: { position: "left", distance: 10, fontWeight: 700 } });
+    // dự phóng: đáy → halving → đỉnh → đáy… (chỉ thời gian; độ cao là hình minh hoạ)
+    const pa = [], pb = [], pr = [];
+    if (CY.proj && M.mid.length) {
+      let bI = Math.max(M.mid[0].bot, today + 20), bY = Math.min(yNow, base[kc] + avgB);
+      pr.push([ts(today), yNow], [ts(bI), bY], [ts(bI), null]);
+      pts.push({ coord: [ts(bI), bY], name: narrow ? "ĐÁY?" : (M.mid[0].bot > today ? `ĐÁY ~${my(bI)}\ndự phóng ±${Math.round((M.late[0].bot - M.early[0].bot) / 2)} ngày` : "ĐÁY: chưa xác nhận"), symbolSize: 10, itemStyle: { color: PL.bg, borderColor: CYC.acc, borderWidth: 2, borderType: "dashed" }, label: { position: "bottom", distance: 14, color: CYC.acc } });
+      M.mid.forEach((m, k) => {
+        const pkY = bY + 1, hY = bY + (m.h - bI) / (m.peak - bI) * 0.45;
+        pa.push([ts(bI), bY], [ts(m.h), hY], [ts(m.h), null]); pb.push([ts(m.h), hY], [ts(m.peak), pkY], [ts(m.peak), null]);
+        pts.push({ coord: [ts(m.h), hY], name: "₿", symbolSize: 18, itemStyle: { color: CYC.o, borderColor: PL.bg, borderWidth: 1.5 }, label: { position: "inside", color: "#14181b", fontWeight: 800, fontSize: 12, fontFamily: "Arial, sans-serif", backgroundColor: "transparent", padding: 0 } });
+        pts.push({ coord: [ts(m.peak), pkY], name: narrow ? `ĐỈNH ~${my(m.peak)}` : `ĐỈNH ~${my(m.peak)}\ndự phóng ±${Math.round((M.late[k].peak - M.early[k].peak) / 2)} ngày`, symbolSize: 10, itemStyle: { color: PL.bg, borderColor: CYC.boom, borderWidth: 2 }, label: { position: k === M.mid.length - 1 ? "left" : "top", distance: 10, color: CYC.boom } });
+        const nx = M.mid[k + 1];
+        if (nx) { const nY = pkY - 1 + avgB; pr.push([ts(m.peak), pkY], [ts(nx.bot), nY], [ts(nx.bot), null]);
+          pts.push({ coord: [ts(nx.bot), nY], name: narrow ? `ĐÁY ~${my(nx.bot)}` : `ĐÁY ~${my(nx.bot)}\ndự phóng ±${Math.round((M.late[k + 1].bot - M.early[k + 1].bot) / 2)} ngày`, symbolSize: 10, itemStyle: { color: PL.bg, borderColor: CYC.acc, borderWidth: 2 }, label: { position: "bottom", color: CYC.acc } });
+          bI = nx.bot; bY = nY; }
+      });
+    }
+    // nền xen kẽ và tên từng chu kỳ
+    const spans = cyc.map((c, k) => [c.b, k + 1 < cyc.length ? cyc[k + 1].b : (CY.proj && M.mid.length ? Math.max(M.mid[0].bot, today + 20) : today), c.name]);
+    if (CY.proj) M.mid.forEach((m, k) => spans.push([k ? M.mid[k].bot : spans.at(-1)[1], M.mid[k + 1] ? M.mid[k + 1].bot : m.peak + 120, `Chu kỳ ${ds(m.h).slice(0, 4)} · dự phóng`]));
+    const areas = spans.map(([a, b, n], k) => [{ xAxis: ts(a), itemStyle: { color: k % 2 ? "transparent" : PL.band }, label: { show: true, position: "insideTop", distance: 6, formatter: narrow ? n.replace("Chu kỳ ", "").replace(" · dự phóng", "*") : n, color: PL.ink2, fontWeight: 600, fontSize: narrow ? 9 : 11 } }, { xAxis: ts(b) }]);
+    const ser = (name, data, color, dash) => ({ name, type: "line", data, showSymbol: false, connectNulls: false, lineStyle: { color, width: dash ? 1.8 : 2.2, type: dash ? "dashed" : "solid" }, itemStyle: { color },
+      areaStyle: dash ? undefined : { color: color + "26", origin: "start" }, z: dash ? 2 : 3 });
+    const yMax = Math.max(...pts.map((p) => p.coord[1])) + 0.45;
+    CY.c2.setOption({
+      backgroundColor: PL.bg, animation: false, grid: { left: narrow ? 8 : 16, right: narrow ? 40 : 90, top: 34, bottom: 44 },
+      tooltip: { trigger: "axis", confine: true, backgroundColor: PL.tip, borderColor: PL.line, textStyle: { color: PL.ink, fontSize: 12 },
+        formatter: (ps) => { const p = ps.find((x) => x.value && x.value[1] != null && !x.seriesName.includes("dự phóng")); if (!p) return ""; const i = Math.round((p.value[0] - M.t0) / 864e5); if (i < 0 || i > today) return "";
+          const c = [...cyc].reverse().find((x) => x.b <= i) || cyc[0], ph = i < c.h ? "Tích luỹ" : i <= c.p ? "Bùng nổ" : "Giảm giá"; return `<b>${d(i)}</b><br>Giá: <b>${kUsd(P[i])}</b><br>${c.name} · ${ph}`; } },
+      xAxis: { type: "time", min: ts(first), max: ts(endProj), axisLine: { lineStyle: { color: PL.line } }, axisLabel: { color: PL.ink3, fontSize: 10 }, splitLine: { show: false } },
+      yAxis: { type: "value", min: -0.35, max: yMax, show: false },
+      series: [ser("Tích luỹ", acc, CYC.acc), ser("Bùng nổ", boom, CYC.boom), ser("Giảm giá", bear, CYC.bear),
+        ser("Tích luỹ dự phóng", pa, CYC.acc, true), ser("Bùng nổ dự phóng", pb, CYC.boom, true), ser("Giảm giá dự phóng", pr, CYC.bear, true),
+        { type: "scatter", data: [], markArea: { silent: true, data: areas },
+          markPoint: { symbol: "circle", symbolSize: 10, data: narrow ? pts.map((p) => /^ĐÁY|%$/.test(p.name) ? { ...p, label: { ...(p.label || {}), show: false } } : /^ĐỈNH/.test(p.name) ? { ...p, name: p.name.split("\n")[0].replace("ĐỈNH ", "") } : p) : pts, label: { show: true, formatter: (p) => p.name, color: PL.ink, fontSize: narrow ? 9 : 10, lineHeight: 13, backgroundColor: PL.lbl, padding: [2, 5], borderRadius: 4 } },
+          markLine: { symbol: "none", silent: true, data: todayLine.map((l) => ({ ...l, label: { show: false } })) } }],
+    }, true);
   }
   function cyDraw() {
     const e1 = $("cy-c1"), e2 = $("cy-c2"), M = CY.M; if (!e1 || !e2 || !M) return;
     if (!e2.clientWidth) { CY.pending = true; return; }
     CY.pending = false;
     loadEcharts().then((ec) => {
-      const narrow = e2.clientWidth < 560, axis = "#7d8792", grid = "#1f262d", { P, ds, today, cyc, cur } = M;
+      const PL = cyPal(), narrow = e2.clientWidth < 560, axis = PL.ink3, grid = PL.line, { P, ds, today, cyc, cur } = M;
       const fix = (ch, el) => (ch && ch.getDom() === el ? ch : (ch && ch.dispose(), ec.init(el, null, { renderer: "canvas" })));
       const d = (i) => ds(i).split("-").reverse().join("/"), my = (i) => `${+ds(i).slice(5, 7)}/${ds(i).slice(0, 4)}`;
       const ts = (i) => M.t0 + Math.round(i) * 864e5;
@@ -2560,12 +2659,12 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       const pts = [];
       cyc.forEach((c) => {
         pts.push({ coord: [ts(c.b), M.pLo(c.b)], name: `ĐÁY ${my(c.b)}\n${kUsd(M.pLo(c.b))}`, itemStyle: { color: CYC.acc }, label: { position: "bottom" } });
-        pts.push({ coord: [ts(c.p), M.pHi(c.p)], name: `ĐỈNH ${my(c.p)}\n${kUsd(M.pHi(c.p))} · ×${num(c.gain, 0)}`, itemStyle: { color: "#fff" }, label: { position: "top" } });
-        pts.push({ coord: [ts(c.h), P[c.h]], name: "₿", symbolSize: 20, itemStyle: { color: CYC.o, opacity: 1, borderColor: "#fff", borderWidth: 1.5 },
+        pts.push({ coord: [ts(c.p), M.pHi(c.p)], name: `ĐỈNH ${my(c.p)}\n${kUsd(M.pHi(c.p))} · ×${num(c.gain, 0)}`, itemStyle: { color: PL.bg, borderColor: PL.ink, borderWidth: 2 }, label: { position: "top" } });
+        pts.push({ coord: [ts(c.h), P[c.h]], name: "₿", symbolSize: 20, itemStyle: { color: CYC.o, opacity: 1, borderColor: PL.bg, borderWidth: 1.5 },
           label: { position: "inside", color: "#14181b", fontWeight: 800, fontSize: 13, fontFamily: "Arial, Helvetica, sans-serif", backgroundColor: "transparent", padding: 0, borderRadius: 0 } });
         if (c.bear != null && cyc[cyc.indexOf(c) + 1]) { /* đáy kế tiếp đã vẽ ở chu kỳ sau */ }
       });
-      const lines = [{ xAxis: ts(today), label: { formatter: narrow ? "Hôm nay" : `Bạn đang ở đây · ${d(today)}`, color: "#fff", position: "end", fontWeight: 600, distance: [0, 26] }, lineStyle: { color: "#fff", type: "solid", width: 1.5 } }];
+      const lines = [{ xAxis: ts(today), label: { formatter: narrow ? "Hôm nay" : `Bạn đang ở đây · ${d(today)}`, color: PL.ink, position: "end", fontWeight: 600, distance: [0, 26] }, lineStyle: { color: PL.ink, type: "solid", width: 1.5 } }];
       const areas = [];
       if (CY.proj) {
         const lab = (kind, i, lo, hi) => ({ xAxis: ts(i), label: { formatter: narrow ? `${kind} ~${my(i)}` : `${kind} ~${my(i)}\ndự phóng ±${Math.round((hi - lo) / 2)} ngày`, color: kind === "ĐÁY" ? CYC.acc : CYC.boom, fontSize: narrow ? 9 : 10, position: kind === "ĐÁY" ? "start" : "end" }, lineStyle: { color: kind === "ĐÁY" ? CYC.acc : CYC.boom, type: "dashed", width: 1.2 } });
@@ -2579,28 +2678,28 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       }
       const paths = [];
       if (CY.proj) {
-        const A = M.A, B = M.B, mid = M.mid, lab = (pos) => ({ show: true, position: pos, formatter: (p) => kUsd(p.value[1]), color: "#e6e9ec", fontSize: narrow ? 9 : 10, backgroundColor: "rgba(11,14,17,.75)", padding: [1, 3] });
+        const A = M.A, B = M.B, mid = M.mid, lab = (pos) => ({ show: true, position: pos, formatter: (p) => kUsd(p.value[1]), color: PL.ink, fontSize: narrow ? 9 : 10, backgroundColor: PL.lbl, padding: [1, 3] });
         const pa = A.botI ? [[ts(today), P[today]], [ts(A.botI), A.bot], [ts(A.peakI), A.peak], [ts(A.bot2I), A.bot2]] : [];
-        paths.push({ name: "Kịch bản A", type: "line", data: pa.map((x, k) => ({ value: x, label: k ? lab(k % 2 ? "bottom" : "top") : { show: false } })), symbol: "circle", symbolSize: (v, p) => (p.dataIndex ? 7 : 0), lineStyle: { color: "#e6e9ec", type: "dashed", width: 1.4 }, itemStyle: { color: "#e6e9ec" }, z: 6 });
+        paths.push({ name: "Kịch bản A", type: "line", data: pa.map((x, k) => ({ value: x, label: k ? lab(k % 2 ? "bottom" : "top") : { show: false } })), symbol: "circle", symbolSize: (v, p) => (p.dataIndex ? 7 : 0), lineStyle: { color: PL.ink, type: "dashed", width: 1.4 }, itemStyle: { color: PL.ink }, z: 6 });
         if (B.peakI) { const pbp = [[ts(B.botI), B.bot], [ts(B.peakI), B.peak], [ts(B.bot2I), B.bot2]];   // B bắt đầu từ đáy đã qua
           paths.push({ name: "Kịch bản B", type: "line", data: pbp.map((x, k) => ({ value: x, label: lab(k === 1 ? "right" : k ? "right" : "left") })), symbol: "circle", symbolSize: 7, lineStyle: { color: "#7fb3ff", type: "dashed", width: 1.4 }, itemStyle: { color: "#7fb3ff" }, z: 6 }); }
       }
       if (CY.proj && M.C && M.C.peakI) {
-        const C = M.C, labc = (pos) => ({ show: true, position: pos, formatter: (p) => kUsd(p.value[1]), color: "#e6e9ec", fontSize: narrow ? 9 : 10, backgroundColor: "rgba(11,14,17,.75)", padding: [1, 3] });
+        const C = M.C, labc = (pos) => ({ show: true, position: pos, formatter: (p) => kUsd(p.value[1]), color: PL.ink, fontSize: narrow ? 9 : 10, backgroundColor: PL.lbl, padding: [1, 3] });
         const pc = (C.botI > today ? [[ts(today), P[today]]] : []).concat([[ts(C.botI), C.bot], [ts(C.peakI), C.peak], [ts(C.bot2I), C.bot2]]);
         paths.push({ name: "Kịch bản C", type: "line", data: pc.map((x, k) => ({ value: x, label: (C.botI > today && !k) ? { show: false } : labc(pc.length - k === 2 ? "top" : "bottom") })), symbol: "circle", symbolSize: (v, p) => (C.botI > today && !p.dataIndex ? 0 : 7), lineStyle: { color: "#c39bff", type: "dashed", width: 1.4 }, itemStyle: { color: "#c39bff" }, z: 6 });
       }
       const ser = (name, data, color) => ({ name, type: "line", data, showSymbol: false, connectNulls: false, lineStyle: { color, width: 1.8 }, itemStyle: { color }, areaStyle: { color: color + "22", origin: "start" } });
-      CY.c2.setOption({
-        backgroundColor: "#2d333b", animation: false, grid: { left: narrow ? 44 : 60, right: narrow ? 30 : 40, top: 40, bottom: 44 },
-        tooltip: { trigger: "axis", confine: true, backgroundColor: "#22272e", borderColor: "#444c56", textStyle: { color: "#e6e9ec", fontSize: 12 },
+      if (CY.mode === "sch") cySchematic(M, PL, ec, narrow, ts, first, endProj, lines.slice(0, 1)); else CY.c2.setOption({
+        backgroundColor: PL.bg, animation: false, grid: { left: narrow ? 44 : 60, right: narrow ? 30 : 40, top: 40, bottom: 44 },
+        tooltip: { trigger: "axis", confine: true, backgroundColor: PL.tip, borderColor: PL.line, textStyle: { color: PL.ink, fontSize: 12 },
           formatter: (ps) => { const p = ps.find((x) => x.seriesType === "line" && !String(x.seriesName).startsWith("Kịch bản") && x.value && x.value[1] != null); if (!p) return ""; const i = Math.round((p.value[0] - M.t0) / 864e5); const c = cyc.slice().reverse().find((x) => i >= x.b) || cyc[0];
             const ph = i < c.h ? "Tích luỹ" : i <= c.p ? "Bùng nổ" : "Giảm giá"; return `<b>${d(i)}</b><br>Giá: <b>${kUsd(P[i])}</b><br>${c.name} · ${ph}<br>Halving ${i - c.h >= 0 ? "+" : ""}${i - c.h} ngày`; } },
-        xAxis: { type: "time", min: ts(first), max: ts(endProj), axisLine: { lineStyle: { color: "#444c56" } }, axisLabel: { color: axis, fontSize: 10 }, splitLine: { show: false } },
+        xAxis: { type: "time", min: ts(first), max: ts(endProj), axisLine: { lineStyle: { color: PL.line } }, axisLabel: { color: axis, fontSize: 10 }, splitLine: { show: false } },
         yAxis: { type: "log", logBase: 10, axisLabel: { color: axis, fontSize: 10, formatter: (v) => kUsd(v) }, splitLine: { lineStyle: { color: grid } }, min: 100 },
-        legend: CY.proj ? { top: 2, left: narrow ? 6 : 64, data: ["Kịch bản A", "Kịch bản B", "Kịch bản C"], textStyle: { color: "#c7ced6", fontSize: 10 }, itemWidth: 16 } : undefined,
+        legend: CY.proj ? { top: 2, left: narrow ? 6 : 64, data: ["Kịch bản A", "Kịch bản B", "Kịch bản C"], textStyle: { color: PL.ink2, fontSize: 10 }, itemWidth: 16 } : undefined,
         series: [ser("Tích luỹ", acc, CYC.acc), ser("Bùng nổ", boom, CYC.boom), ser("Giảm giá", bear, CYC.bear), ...paths,
-          { type: "scatter", data: [], markPoint: { symbol: "circle", symbolSize: 10, data: pts, label: { show: true, formatter: (p) => narrow && p.name !== "₿" ? p.name.split("\n")[0] : p.name, color: "#e6e9ec", fontSize: narrow ? 8 : 10, backgroundColor: "rgba(11,14,17,.75)", padding: [2, 4], borderRadius: 4 } },
+          { type: "scatter", data: [], markPoint: { symbol: "circle", symbolSize: 10, data: pts, label: { show: true, formatter: (p) => narrow && p.name !== "₿" ? p.name.split("\n")[0] : p.name, color: PL.ink, fontSize: narrow ? 8 : 10, backgroundColor: PL.lbl, padding: [2, 4], borderRadius: 4 } },
             markLine: { symbol: "none", silent: true, data: lines }, markArea: { silent: true, data: areas } }],
       }, true);
       // Dải thời gian các pha: mỗi ô đặt đúng vị trí ngày của nó trên trục thời gian của biểu đồ phía trên
@@ -2630,18 +2729,18 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       });
       const accs = cyc.map((c) => c.acc), booms = cyc.map((c) => c.boom), cc = cur;
       const lb = Math.log(M.pLo(cc.b)), lp = Math.log(M.pHi(cc.p));
-      S1.push({ type: "scatter", data: [[today - cc.h, (Math.log(P[today]) - lb) / (lp - lb)]], symbolSize: 12, itemStyle: { color: "#fff", borderColor: CYC.l, borderWidth: 3 }, z: 9,
-        label: { show: true, position: "left", distance: 10, formatter: narrow ? `+${today - cc.h} ngày` : `Hôm nay: halving +${today - cc.h} ngày`, color: "#fff", fontSize: 10, backgroundColor: "rgba(11,14,17,.8)", padding: [2, 4] },
+      S1.push({ type: "scatter", data: [[today - cc.h, (Math.log(P[today]) - lb) / (lp - lb)]], symbolSize: 12, itemStyle: { color: PL.bg, borderColor: CYC.l, borderWidth: 3 }, z: 9,
+        label: { show: true, position: "left", distance: 10, formatter: narrow ? `+${today - cc.h} ngày` : `Hôm nay: halving +${today - cc.h} ngày`, color: PL.ink, fontSize: 10, backgroundColor: PL.lbl, padding: [2, 4] },
         markArea: { silent: true, data: [
           [{ xAxis: -Math.max(...accs), itemStyle: { color: "rgba(154,216,74,.12)" }, label: { show: true, position: "insideTop", formatter: narrow ? "Đáy" : `Đáy: −${Math.max(...accs)} → −${Math.min(...accs)} ngày`, color: CYC.acc, fontSize: 10 } }, { xAxis: -Math.min(...accs) }],
           [{ xAxis: Math.min(...booms), itemStyle: { color: "rgba(240,164,58,.14)" }, label: { show: true, position: "insideTop", formatter: narrow ? "Đỉnh" : `Đỉnh: +${Math.min(...booms)} → +${Math.max(...booms)} ngày`, color: CYC.boom, fontSize: 10 } }, { xAxis: Math.max(...booms) }]] },
         markLine: { symbol: "none", silent: true, data: [{ xAxis: 0, label: { formatter: "₿ Halving", color: CYC.o }, lineStyle: { color: CYC.o, width: 1.4, type: "solid" } }] } });
       CY.c1.setOption({
-        backgroundColor: "#2d333b", animation: false, grid: { left: narrow ? 36 : 44, right: 16, top: narrow ? 26 : 40, bottom: narrow ? 58 : 34 },
-        legend: narrow ? { bottom: 4, left: "center", textStyle: { color: "#c7ced6", fontSize: 10 }, itemWidth: 14, data: cyc.map((c) => c.name) } : { top: 4, right: 8, textStyle: { color: "#c7ced6", fontSize: 11 }, data: cyc.map((c) => c.name) },
-        tooltip: { trigger: "axis", confine: true, backgroundColor: "#22272e", borderColor: "#444c56", textStyle: { color: "#e6e9ec", fontSize: 12 },
+        backgroundColor: PL.bg, animation: false, grid: { left: narrow ? 36 : 44, right: 16, top: narrow ? 26 : 40, bottom: narrow ? 58 : 34 },
+        legend: narrow ? { bottom: 4, left: "center", textStyle: { color: PL.ink2, fontSize: 10 }, itemWidth: 14, data: cyc.map((c) => c.name) } : { top: 4, right: 8, textStyle: { color: PL.ink2, fontSize: 11 }, data: cyc.map((c) => c.name) },
+        tooltip: { trigger: "axis", confine: true, backgroundColor: PL.tip, borderColor: PL.line, textStyle: { color: PL.ink, fontSize: 12 },
           formatter: (ps) => `Halving ${ps[0].value[0] >= 0 ? "+" : ""}${ps[0].value[0]} ngày<br>` + ps.filter((p) => p.seriesType === "line").map((p) => { const c = cyc[p.seriesIndex], i = c.h + p.value[0]; return `<span style="color:${p.color}">●</span> ${c.name}: ${kUsd(P[i])} (${d(i)})`; }).join("<br>") },
-        xAxis: { type: "value", min: -600, max: 960, interval: 300, axisLine: { lineStyle: { color: "#444c56" } }, axisLabel: { color: axis, fontSize: 10, formatter: (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + (narrow ? "" : " ngày") }, splitLine: { show: false } },
+        xAxis: { type: "value", min: -600, max: 960, interval: 300, axisLine: { lineStyle: { color: PL.line } }, axisLabel: { color: axis, fontSize: 10, formatter: (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + (narrow ? "" : " ngày") }, splitLine: { show: false } },
         yAxis: { type: "value", min: -0.05, max: 1.08, axisLabel: { color: axis, fontSize: 10, formatter: (v) => v === 0 ? "đáy" : v === 1 ? "đỉnh" : "" }, interval: 0.25, splitLine: { lineStyle: { color: grid } } },
         series: S1,
       }, true);
@@ -3529,6 +3628,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     const cur = document.documentElement.dataset.theme === "dark" ? "dark" : "warm", nx = cur === "dark" ? "warm" : "dark";
     document.documentElement.dataset.theme = nx; store.set("tamly-theme2", nx);
     CTX.drawn = false; const d = $("ctx-more"); if (d && d.open) ctxDraw();
+    try { if (CY.M) cyDraw(); } catch (e) { /* bỏ qua */ }
   });
 
   /* ---------- thanh lý trực tiếp ---------- */
