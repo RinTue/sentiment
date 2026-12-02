@@ -91,11 +91,17 @@ def run() -> dict:
         hist["t"].append(ymd(r[0]))
         hist["px"].append(round(B[r[0]]))
         hist["on"].append("".join("1" if x else "0" for x in r[5]))
-    res = {"asof": ymd(d), "btc30": round(b, 1), "phases": out_ph, "hist": hist, "since": ymd(rows[0][0]),
+    # Meme bùng nổ khi BTC còn gần đỉnh 1 năm (cách dưới 20%) = giai đoạn cuối của đợt tăng.
+    # Kiểm lại 2020–2026: 6/6 lần như vậy, BTC lập đỉnh trong 12–149 ngày sau rồi giảm 19–48% từ đỉnh đó.
+    hi = max(v for t, v in B.items() if d - 365 * DAY <= t <= d)
+    off = (B[d] / hi - 1) * 100
+    out_ph[3]["late"] = bool(fl[3] and off >= -20)
+    res = {"asof": ymd(d), "btc30": round(b, 1), "btc_off_hi": round(off, 1), "phases": out_ph, "hist": hist, "since": ymd(rows[0][0]),
            "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
     return {"asof": res["asof"], "on": [p["k"] for p in out_ph if p["on"]],
+            "late": out_ph[3]["late"], "btc_off_hi": res["btc_off_hi"],
             "ph": [{k: p[k] for k in ("k", "name", "on", "since", "v", "rel", "last_on")} for p in out_ph]}
 
 

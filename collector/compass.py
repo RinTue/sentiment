@@ -21,7 +21,7 @@ import requests
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 DAY = 86400
-COMPASS_V = 5
+COMPASS_V = 6
 UA = "sentiment-dashboard (github.com/RinTue/sentiment)"
 WIN = 1095          # 3 năm
 ALTS = ["ETH", "SOL", "XRP", "BNB", "DOGE", "ADA", "LINK", "AVAX"]
