@@ -182,6 +182,15 @@ details.method summary { cursor: pointer; font-weight: 600; }
 .ph-v { font-weight: 700; font-size: 1.05rem; text-align: right; }
 .ph-v small { display: block; font-weight: 400; font-size: .75rem; color: var(--ink-3); }
 .ph-st { text-align: right; }
+.ph-tl { display: grid; grid-template-columns: 74px minmax(0, 1fr); row-gap: 5px; align-items: center; }
+.ph-px, .ph-lane { position: relative; }
+.ph-px svg { display: block; position: relative; }
+.ph-lane { height: 12px; background: var(--line); border-radius: 2px; opacity: .95; }
+.ph-lane b { position: absolute; top: 0; bottom: 0; border-radius: 2px; min-width: 3px; }
+.ph-yl { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--panel); opacity: .9; }
+.ph-px .ph-yl { background: var(--line); }
+.ph-lab { font-size: .75rem; color: var(--ink-2); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ph-lab i { width: 8px; height: 8px; border-radius: 2px; }
 .ph-yrs { position: relative; height: 16px; font-size: .72rem; color: var(--ink-3); }
 .ph-yrs span { position: absolute; transform: translateX(2px); }
 @media (max-width: 640px) { .ph-row { grid-template-columns: 26px minmax(0, 1fr) auto; } .ph-st { grid-column: 2 / -1; text-align: left; } }
@@ -3263,17 +3272,22 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     const lp = H.px.map((v) => Math.log(v)), lo = Math.min(...lp), hi = Math.max(...lp);
     const x = (i) => (i / (n - 1) * W).toFixed(1);
     const line = lp.map((v, i) => `${x(i)},${(top - 6 - (v - lo) / (hi - lo) * (top - 10)).toFixed(1)}`).join(" ");
-    let bars = "";
-    for (let k = 0; k < 4; k++) { let st = -1; for (let i = 0; i <= n; i++) { const o = i < n && H.on[i][k] === "1"; if (o && st < 0) st = i; if (!o && st >= 0) { bars += `<rect x="${x(st)}" y="${top + k * lane}" width="${Math.max(2, (i - st) / (n - 1) * W).toFixed(1)}" height="${lane - 3}" fill="${FLOWC[k]}"/>`; st = -1; } } }
+    // gộp các đoạn bật cách nhau dưới ~3 tuần, bỏ các lần bật lẻ dưới ~1 tuần cho dễ nhìn
+    const segs = [0, 1, 2, 3].map((k) => { const out = []; let st = -1;
+      for (let i = 0; i <= n; i++) { const o = i < n && H.on[i][k] === "1"; if (o && st < 0) st = i; if (!o && st >= 0) { out.push([st, i]); st = -1; } }
+      const m = []; out.forEach((g) => { if (m.length && g[0] - m.at(-1)[1] <= 7) m.at(-1)[1] = g[1]; else m.push(g.slice()); });
+      return m.filter((g) => g[1] - g[0] >= 3); });
     const yrs = []; H.t.forEach((t, i) => { if (t.slice(5, 10) <= "01-03" && (!yrs.length || yrs.at(-1)[1] !== t.slice(0, 4))) yrs.push([i, t.slice(0, 4)]); });
-    const svg = `<svg viewBox="0 0 ${W} ${Ht}" width="100%" preserveAspectRatio="none" style="height:${Math.round(Ht * 0.9)}px;display:block">
-      ${yrs.map(([i]) => `<line x1="${x(i)}" x2="${x(i)}" y1="0" y2="${top + 4 * lane}" stroke="var(--line)"/>`).join("")}
-      <polyline points="${line}" fill="none" stroke="var(--ink-2)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>${bars}</svg>
-      <div class="ph-yrs">${yrs.map(([i, y]) => `<span style="left:${i / (n - 1) * 100}%">${y}</span>`).join("")}</div>`;
+    const pc = (i) => (i / (n - 1) * 100).toFixed(2) + "%";
+    const grid = yrs.map(([i]) => `<i class="ph-yl" style="left:${pc(i)}"></i>`).join("");
+    const short = ["BTC", "ETH", "Altcoin", "Meme"];
+    const svg = `<div class="ph-tl"><div></div><div class="ph-px">${grid}<svg viewBox="0 0 ${W} ${top}" width="100%" height="110" preserveAspectRatio="none"><polyline points="${line}" fill="none" stroke="var(--ink-2)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
+      ${segs.map((g, k) => `<div class="ph-lab"><i style="background:${FLOWC[k]}"></i>${k + 1}. ${short[k]}</div><div class="ph-lane">${grid}${g.map(([a, b]) => `<b style="left:${pc(a)};width:${((b - a) / (n - 1) * 100).toFixed(2)}%;background:${FLOWC[k]}"></b>`).join("")}</div>`).join("")}
+      <div></div><div class="ph-yrs">${yrs.map(([i, y]) => `<span style="left:${pc(i)}">${y}</span>`).join("")}</div></div>`;
     el.innerHTML = `<div class="ph-wrap"><h3 style="margin:0 0 4px">Bốn pha dòng tiền trong một đợt tăng</h3>
       <p class="hd-sub" style="margin:0 0 10px"><b>${head}.</b></p>
       <div class="ph-rows">${rows}</div>
-      <div class="ctx-card" style="margin-top:12px"><div class="note" style="margin:0 0 6px">Lịch sử từ ${dd(P.since)}: đường xám là giá BTC (thang log), 4 dải màu là lúc từng pha bật (từ trên xuống: pha 1 → 4)</div>${svg}</div>
+      <div class="ctx-card" style="margin-top:12px"><div class="note" style="margin:0 0 6px">Lịch sử từ ${dd(P.since)}: đường xám là giá BTC (thang log); mỗi hàng bên dưới tô màu những lúc pha đó bật</div>${svg}</div>
       <p class="note">Mô hình phổ biến: tiền vào BTC trước, rồi lan sang ETH, altcoin lớn và vừa, cuối cùng là meme coin; sau pha cuối thường là đợt giảm mạnh. Đo bằng mức tăng 30 ngày của từng nhóm so với BTC, giá ngày từ OKX. Kiểm lại 2020–2026: đợt 2020–21 đi gần đúng thứ tự (BTC tháng 10–12/2020, ETH và altcoin tháng 1–2/2021, meme tháng 2 và 4–5/2021, rồi sập tháng 5/2021); đợt 2024–25 không theo thứ tự: meme bật ngay tháng 3/2024 cùng lúc với BTC, ETH chỉ bật mạnh tháng 5 và 7–8/2025. Lúc một pha vừa bật, giá BTC 90 ngày sau không khác bình thường rõ rệt, nên đây là bản đồ "tiền đang ở đâu", không phải tín hiệu mua bán. Thiếu: coin vốn hoá nhỏ ngoài 39 đồng lớn, nên pha 4 chỉ đo bằng DOGE, SHIB, PEPE. Telegram báo khi một pha bật lại sau ít nhất 30 ngày tắt.</p></div>`;
   }
   /* ---------- SoSoValue: lãi suất Fed, ETF ETH/SOL, công ty mua BTC (data/soso.json) ---------- */
