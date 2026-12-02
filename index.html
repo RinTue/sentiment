@@ -3131,7 +3131,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
   function ovTone(list, k) {
     const b = list.filter((x) => x[0] === "bad").length, g = list.filter((x) => x[0] === "good").length;
     if (!list.length) return ["mid", "–"];
-    return b > g ? ["bad", "Cản"] : g > b ? ["good", k === "cycle" ? "Đỡ dài hạn" : "Đỡ"] : ["mid", "Trung tính"];
+    return b > g ? ["bad", "Tiêu cực"] : g > b ? ["good", k === "cycle" ? "Tích cực dài hạn" : "Tích cực"] : ["mid", "Trung lập"];
   }
   function ovFill() {
     const C = CTX.C; if (!C || !C.scores || !$("ov-groups")) return;
@@ -3153,7 +3153,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     $("ov-say").innerHTML = `<div class="ov-px"><b>${num(px)} $</b>${B && B.ch24 != null ? `<span class="tone-${B.ch24 < 0 ? "bad" : "good"}">${B.ch24 < 0 ? "▼" : "▲"} ${vnN(Math.abs(B.ch24), 2)}% 24 giờ</span>` : ""}${PH && PH.btc_off_hi != null ? `<span>thấp hơn đỉnh 1 năm ${vnN(Math.abs(PH.btc_off_hi), 0)}%</span>` : ""}</div>
       <h1 class="ov-lead">${lead}</h1>
       <div class="ov-hz">${box(H.short, tcl(H.short.tone))}${box(H.long, tcl(H.long.tone))}</div>
-      <p class="ov-why"><b>Vì sao:</b> ${nb}/6 nhóm lực đang cản, ${ng} nhóm đỡ (xem bên dưới).${CP ? ` La bàn kiểu Glassnode: ${CP.score}/100, ${esc(CP.band.toLowerCase())}.` : ""}</p>`;
+      <p class="ov-why"><b>Vì sao:</b> ${nb}/6 nhóm đang tiêu cực, ${ng} nhóm tích cực với BTC (xem bên dưới).${CP ? ` La bàn kiểu Glassnode: ${CP.score}/100, ${esc(CP.band.toLowerCase())}.` : ""}</p>`;
     ovCost(); ovTrack(); ovCond();
   }
   function costHtml(full) {
@@ -3263,7 +3263,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       <div class="ov-top"><div id="ov-say" class="ov-say"><p class="loading">Đang tổng hợp…</p></div><div class="ov-wave"><div class="ov-wt">Tâm lý đám đông theo lý thuyết Dow</div>${hdWave(P)}</div></div>
       ${age > 3 ? `<div class="msg">Số liệu bối cảnh đã cũ ${Math.floor(age)} ngày: lần tính hằng ngày gần đây chưa chạy được.</div>` : ""}
       <section class="ov-sec"><h2 class="hd-h2">Toàn bộ chỉ số trên trang, xếp theo 6 nhóm</h2><div class="ov-six" id="ov-groups"></div>
-        <p class="note">Mỗi dòng là một mục trên trang. Chấm màu theo tác động lên BTC: đỏ bất lợi, xanh có lợi, xám trung tính, vàng cần để ý. Bấm vào nhóm để mở phần chi tiết.</p></section>
+        <p class="note">Mỗi dòng là một mục trên trang. Chấm màu theo tác động lên BTC: đỏ tiêu cực, xanh tích cực, xám trung lập, vàng cần để ý. Bấm vào nhóm để mở phần chi tiết.</p></section>
       <section class="ov-sec" id="ov-cost" hidden></section>
       <section class="ov-sec" id="ov-track"></section>
       <div class="ov-two"><section class="ov-sec" id="ov-cond"></section><section class="ov-sec"><div id="ctx-cal"></div>${chgHtml(C)}</section></div>

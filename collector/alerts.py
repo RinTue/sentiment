@@ -375,9 +375,9 @@ def brief_groups(latest: dict, C: dict) -> list:
         tone = "bad" if b > g else "good" if g > b else "mid"
         nb += tone == "bad"
         ng += tone == "good"
-        lab = {"bad": "cản", "good": "đỡ", "mid": "trung tính"}[tone]
+        lab = {"bad": "tiêu cực", "good": "tích cực", "mid": "trung lập"}[tone]
         out.append(f"{ico[tone]} <b>{names[k]}</b> ({lab}): " + "; ".join(t for _, t in its))
-    return [f"<b>6 nhóm lực</b>: {nb} cản, {ng} đỡ"] + out
+    return [f"<b>6 nhóm yếu tố</b>: {nb} tiêu cực, {ng} tích cực với BTC"] + out
 
 
 def ctx_lines(C: dict) -> list:
