@@ -735,6 +735,52 @@ section.panel.folded > h2 { margin-bottom: 0; }
 .hw-me { font: 700 13px var(--font); fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
 .hw-cap { text-align: center; font-size: .88rem; color: var(--ink-2); margin-top: 4px; }
 @media (max-width: 1000px) { .hd-hero { grid-template-columns: 1fr; } .hd-hero > div:first-child { order: 2; } .hd-hero > div:last-child { order: 1; } }
+/* ===== Tổng quan mới (12/2026) ===== */
+.ctx { grid-template-columns: minmax(0, 1fr); }
+.ov-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 36px; align-items: start; background: var(--panel); border-top: 4px solid var(--ink); padding: 24px 28px; margin-bottom: 14px; }
+.ov-px { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; font-family: var(--cond); font-size: 1rem; color: var(--ink-2); }
+.ov-px b { font-size: 2.3rem; color: var(--ink); }
+.ov-lead { font: 700 2rem/1.15 var(--cond); margin: 6px 0 14px; color: var(--ink); }
+.ov-lead em { font-style: normal; color: var(--buoy); }
+.ov-hz { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ov-hz > div { padding: 10px 12px; border-radius: 2px; }
+.ov-hz small { display: block; color: var(--ink-3); font-size: .75rem; } .ov-hz b { font-size: 1.08rem; } .ov-hz p { margin: 4px 0 0; font-size: .8rem; color: var(--ink-2); line-height: 1.4; }
+.ov-g { background: var(--good-bg); } .ov-b { background: var(--bad-bg); } .ov-w { background: var(--warn-bg); } .ov-n { background: var(--neutral-bg); }
+.ov-why { font-size: .88rem; color: var(--ink-2); margin: 12px 0 0; }
+.ov-wt { font-size: .8rem; color: var(--ink-3); margin-bottom: 2px; }
+.ov-sec { background: var(--panel); border-top: 3px solid var(--ink); padding: 20px 24px; margin-bottom: 14px; }
+.ov-sec .hd-h2 { font-size: 1.45rem; margin-bottom: 12px; }
+.ov-six { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ovg { border: 1px solid var(--line); border-top: 4px solid var(--c, #9aaab7); padding: 12px 14px; display: grid; gap: 8px; align-content: start; color: inherit; text-decoration: none; background: var(--panel); }
+.ovg:hover { background: var(--panel-2); }
+.ovg-bad { --c: var(--bad); --cb: var(--bad-bg); } .ovg-good { --c: var(--good); --cb: var(--good-bg); } .ovg-mid { --c: #9aaab7; --cb: var(--neutral-bg); } .ovg-warn { --c: var(--warn); --cb: var(--warn-bg); }
+.ovg-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .ovg-h b { font-family: var(--cond); font-size: 1.15rem; }
+.ovg-tag { font-size: .74rem; font-weight: 700; padding: 2px 8px; border-radius: 2px; background: var(--cb, var(--neutral-bg)); color: var(--c, var(--ink-2)); white-space: nowrap; }
+.ovg ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.ovg li { display: grid; grid-template-columns: 8px minmax(0, 1fr); column-gap: 8px; font-size: .86rem; line-height: 1.35; }
+.ovg li i { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; grid-row: span 2; }
+.ovg li span { font-weight: 600; } .ovg li em { font-style: normal; color: var(--ink-2); }
+.ovg-more { font-size: .78rem; color: var(--ink-3); }
+.cost { display: grid; }
+.cost-r { display: grid; grid-template-columns: 110px minmax(0, 1fr) 150px; gap: 14px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.cost-r > b { font-family: var(--cond); font-size: 1.2rem; } .cost-r span { font-weight: 600; } .cost-r span i { font-style: normal; font-weight: 400; color: var(--ink-3); font-size: .8rem; margin-left: 6px; }
+.cost-r small { display: block; font-weight: 400; color: var(--ink-2); font-size: .82rem; margin-top: 2px; } .cost-r em { font-style: normal; text-align: right; font-size: .86rem; font-weight: 600; }
+.cost-r.now { background: var(--accent-bg); padding-inline: 8px; } .cost-r.now > b { color: var(--buoy); }
+.ov-two { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; }
+.ov-two > .ov-sec { margin-bottom: 14px; }
+.ov-cond { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ov-cond li { display: grid; gap: 2px; padding-left: 12px; border-left: 3px solid var(--line); font-size: .92rem; }
+.ov-cond span { color: var(--ink-2); font-size: .86rem; } .ov-cond em { font-style: normal; color: var(--ink-3); font-size: .8rem; }
+.ov-tr td:last-child, .ov-tr th:last-child { white-space: nowrap; }
+.dg-h { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 14px; align-items: center; margin: 26px 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--ink); scroll-margin-top: calc(var(--toc-top, 98px) + 56px); }
+.dg-h:first-of-type { margin-top: 6px; }
+.dg-h h2 { font: 700 1.9rem/1.1 var(--cond); margin: 0; } .dg-h p { margin: 2px 0 0; color: var(--ink-3); font-size: .86rem; }
+.dg-n { width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: var(--panel); display: grid; place-items: center; font: 700 1.1rem var(--cond); }
+.dg-link { margin: 0 0 8px; }
+.ov-sec .chg { border: 0; padding: 0; margin-top: 22px; background: none; box-shadow: none; }
+#flow-sec .hd-flow { background: none; padding: 0; border: 0; }
+@media (max-width: 1000px) { .ov-top { grid-template-columns: minmax(0, 1fr); } .ov-six { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ov-two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .ov-top, .ov-sec { padding: 16px; } .ov-six, .ov-hz { grid-template-columns: minmax(0, 1fr); } .ov-lead { font-size: 1.55rem; } .cost-r { grid-template-columns: 90px minmax(0, 1fr); } .cost-r em { grid-column: 2; text-align: left; } .dg-h h2 { font-size: 1.5rem; } }
 </style>
 </head>
 <body>
@@ -743,10 +789,8 @@ section.panel.folded > h2 { margin-bottom: 0; }
     <a class="logo" href="#overview">Sentiment<span>.</span></a>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Các mục">
     <button type="button" role="tab" data-tab="overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 12l3 -3"/></svg><span>Tổng quan</span></button>
-    <button type="button" role="tab" data-tab="money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6 -6l4 4l8 -8"/><path d="M14 7l7 0l0 7"/></svg><span>Cá mập &amp; phái sinh</span></button>
-    <button type="button" role="tab" data-tab="macro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M4 11h16"/></svg><span>Vĩ mô &amp; lịch</span></button>
-    <button type="button" role="tab" data-tab="cycle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></svg><span>Dài hạn</span></button>
-    <button type="button" role="tab" data-tab="crowd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9h8"/><path d="M8 13h6"/><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z"/></svg><span>Tin tức &amp; tâm lý</span></button>
+    <button type="button" role="tab" data-tab="detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg><span>Chi tiết</span></button>
+    <button type="button" role="tab" data-tab="crowd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9h8"/><path d="M8 13h6"/><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z"/></svg><span>Tin tức</span></button>
   </nav>
 <div class="hbtns"><button class="btn icon" id="theme-btn" type="button" title="Đổi giao diện sáng / tối" aria-label="Đổi giao diện sáng / tối"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button><button class="btn" id="refresh" type="button">Làm mới dữ liệu</button></div>
   </div>
@@ -811,6 +855,8 @@ section.panel.folded > h2 { margin-bottom: 0; }
     <div class="msg" id="ov-liq-alert" hidden style="font-weight:600"></div>
     <div class="nextev" id="next-ev" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M4 11h16"/></svg><span>Đang tải lịch kinh tế…</span></div>
   </div>
+
+  <div class="tabpanel" data-panel="detail" role="tabpanel" hidden></div>
 
   <!-- ================= ĐÁM ĐÔNG ================= -->
   <div class="tabpanel" data-panel="crowd" role="tabpanel" hidden>
@@ -979,7 +1025,7 @@ section.panel.folded > h2 { margin-bottom: 0; }
       <h2>Lịch crypto tự động</h2>
       <div id="ccal-box"><p class="loading">Đang tải…</p></div>
     </section>
-    <p class="note" style="margin:0">Tin lớn 48 giờ qua ở tab <a href="#crowd">Tin tức &amp; tâm lý</a>.</p>
+    <p class="note" style="margin:0">Tin lớn 48 giờ qua ở tab <a href="#crowd">Tin tức</a>.</p>
     <div id="big-box" hidden></div>
     <section class="panel">
       <h2>Số liệu vĩ mô Mỹ tác động BTC ra sao</h2>
@@ -2300,7 +2346,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     HL.busy = false; renderWhales();
   }
   // Chạy khi mở tab Dòng tiền, rồi 5 phút một lần khi trang đang hiện
-  setInterval(() => { if (!document.hidden && document.querySelector('.tabpanel[data-panel="money"]:not([hidden])') && Date.now() - (HL.posT || 0) > 5 * 60e3) hlRefresh(); }, 20e3);
+  setInterval(() => { if (!document.hidden && document.querySelector('.tabpanel[data-panel="detail"]:not([hidden])') && Date.now() - (HL.posT || 0) > 5 * 60e3) hlRefresh(); }, 20e3);
   // Tính lại bậc thanh lý cộng dồn và cụm gần nhất theo giá P từ danh sách vị thế (nếu máy chủ gửi kèm)
   function hlDerive(W, P) {
     const P0 = W.price;
@@ -3029,6 +3075,170 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     const w = f.value < 25 ? "cực sợ" : f.value < 45 ? "sợ" : f.value < 56 ? "trung lập" : f.value < 75 ? "tham" : "cực tham";
     el.outerHTML = hdGauge(f.value, "Tâm lý", w, f.d7 != null ? Math.round(f.d7) : null, "#crowd");
   }
+  /* ======== TỔNG QUAN MỚI (12/2026): kết luận + sóng Dow, toàn bộ chỉ số theo 6 nhóm, giá vốn, chấm điểm, điều kiện ======== */
+  const OVG = [
+    ["inst", "Tiền tổ chức", "ETF, công ty mua BTC, Coinbase Premium"],
+    ["macro", "Vĩ mô", "Fed, đô la, lợi suất, thị trường thế giới, lịch kinh tế"],
+    ["liq", "Thanh khoản crypto", "stablecoin, các pha dòng tiền, BTC so với altcoin"],
+    ["lev", "Đòn bẩy", "funding, thanh lý, cá voi, đà giá"],
+    ["mood", "Tâm lý", "Fear & Greed, pha Dow, tin tức"],
+    ["cycle", "Chu kỳ và định giá", "định giá on-chain, giá vốn, chu kỳ halving, thợ đào"],
+  ];
+  const OVC = { bad: "var(--bad)", good: "var(--good)", mid: "#9aaab7", warn: "var(--warn)" };
+  const sgnP = (v, d = 1) => v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + vnN(Math.abs(v), d);
+  function ovItems() {
+    const C = CTX.C || {}, L = (S.sv && S.sv.L) || {}, M = L.market || {}, SO = CTX.soso || {}, PH = CTX.ph, mw = CTX.mw || {};
+    const it = { inst: [], macro: [], liq: [], lev: [], mood: [], cycle: [] }, add = (g, t, k, v) => it[g].push([t, k, v]);
+    const E = (typeof ETF !== "undefined" && ETF.data && ETF.data.summary) || (L.etf && L.etf.summary);
+    if (E) add("inst", E.d30 < 0 ? "bad" : "good", "ETF Bitcoin", `${mUsd(E.d30)} / 30 ngày${E.streak && E.streak.n >= 2 ? `, ${E.streak.sign < 0 ? "rút" : "vào"} ${E.streak.n} phiên liền` : ""}`);
+    const T = SO.treas && SO.treas.sum;
+    if (T) add("inst", T.d30.btc > 0 ? "mid" : "bad", "Công ty mua BTC", `${T.d30.btc > 0 ? "+" : ""}${num(T.d30.btc)} BTC / 30 ngày${E && E.d30 < 0 && T.d30.usd ? `, bù ${vnN(T.d30.usd / (-E.d30 * 1e6) * 100, 0)}% ETF rút` : ""}`);
+    const P = M.premium, pv = P ? (P.avg7d != null ? P.avg7d : P.last) : null;
+    if (pv != null) add("inst", pv < -0.03 ? "bad" : pv > 0.03 ? "good" : "mid", "Coinbase Premium", `${sgnP(pv, 2)}% (TB 7 ngày): người Mỹ ${pv < 0 ? "bán" : "mua"}`);
+    const CO = mw.cot; if (CO && CO.am != null) { const c = CO.am_ch; add("inst", c == null ? "mid" : c > 10 ? "good" : c < -10 ? "bad" : "mid", "Quỹ lớn trên CME", c == null ? `${CO.am >= 0 ? "mua ròng" : "bán ròng"} ${num(Math.abs(CO.am))} hợp đồng` : `${c > 10 ? "tăng mua" : c < -10 ? "giảm mua" : "giữ nguyên"} trong 4 tuần (${sgnP(c, 0)}%)`); }
+    const A = SO.alt; if (A && A.ETH && A.ETH.summary) { const e = A.ETH.summary.d30, s = A.SOL && A.SOL.summary ? A.SOL.summary.d30 : null;
+      add("inst", e < 0 && (s == null || s < 0) ? "bad" : e > 0 && s > 0 ? "good" : "mid", "ETF ETH, SOL", `ETH ${mUsd(e)}${s != null ? `, SOL ${mUsd(s)}` : ""} / 30 ngày`); }
+    const F = SO.fed && SO.fed.meetings && SO.fed.meetings[0];
+    if (F && F.hike != null) { const side = F.hike >= 60 ? "tăng" : F.cut >= 60 ? "giảm" : null; add("macro", side === "tăng" ? "bad" : side === "giảm" ? "good" : "mid", `Fed họp ${ddmm(F.d)}`, side ? `${vnN(side === "tăng" ? F.hike : F.cut, 0)}% khả năng ${side} lãi suất` : `chưa rõ (tăng ${vnN(F.hike, 0)}%, giảm ${vnN(F.cut, 0)}%)`); }
+    if (C.scores) { const v = C.scores.macro.score; add("macro", v < 40 ? "bad" : v >= 60 ? "good" : "mid", "Điểm vĩ mô", `${v}/100, ${v < 20 ? "thắt rất chặt" : v < 40 ? "thắt chặt" : v < 60 ? "trung tính" : v < 80 ? "nới lỏng" : "rất thuận"}`); }
+    const U = C.usd; if (U) add("macro", U.c3m > 1 ? "bad" : U.c3m < -1 ? "good" : "mid", "Đô la Mỹ", `${sgnP(U.c3m, 1)}% trong 3 tháng`);
+    const SE = mw.sectors; if (SE && SE.items && SE.items.length) add("macro", SE.gap > 3 ? "bad" : SE.gap < -3 ? "good" : "mid", "Khẩu vị rủi ro chứng khoán", SE.gap > 3 ? "tiền chạy sang ngành phòng thủ" : SE.gap < -3 ? "tiền vào ngành tấn công" : `chưa nghiêng rõ (S&P 500 ${sgnP(SE.spy30, 1)}% / 30 ngày)`);
+    const W = mw.world; if (W && W.head) add("macro", "mid", "Thế giới 7 ngày", W.head.replace(/\s*\(.*$/, "").replace(/\.$/, ""));
+    const ST = M.stable; if (ST && ST.ch30 != null) add("liq", ST.ch30 < -1 ? "bad" : ST.ch30 > 1 ? "good" : "mid", "Stablecoin", `${sgnP(ST.ch30, 1)}% / 30 ngày`);
+    if (PH && PH.phases) { const on = PH.phases.filter((p) => p.on), last = on.at(-1);
+      add("liq", !last ? "mid" : last.k === 5 ? "bad" : last.k === 4 ? "warn" : "good", "Pha dòng tiền", last ? `pha ${last.k} ${last.name} từ ${ddmm(last.since)}` : "chưa pha nào bật"); }
+    const R = C.rot; if (R) add("liq", "mid", "Luân chuyển", `${esc(R.band)} ${R.score}; mùa altcoin ${esc(String(R.season))}`);
+    const MK = mw.mkt; if (MK && MK.head) add("liq", "mid", "Toàn thị trường", MK.head.replace(/\.$/, ""));
+    const FU = M.funding; if (FU && FU.pct != null) add("lev", FU.pct >= 85 ? "warn" : FU.pct <= 15 ? "good" : "mid", "Funding", `hạng ${vnN(FU.pct, 0)}/100 trong 90 ngày${FU.pct >= 85 ? ", phe long quá đông" : FU.pct <= 15 ? ", phe short đông" : ", bình thường"}`);
+    const LS = M.ls; if (LS && LS.buy != null) add("lev", LS.buy >= 0.65 ? "warn" : LS.buy <= 0.4 ? "good" : "mid", "Tài khoản long", `${vnN(LS.buy * 100, 0)}% (${esc(LS.src || "")})${LS.buy >= 0.65 ? ", phe long đông" : ""}`);
+    if (M.pc != null) add("lev", "mid", "Put/Call BTC", vnN(M.pc, 2));
+    const DV = M.drivers && M.drivers.windows && M.drivers.windows["24"]; if (DV) add("lev", "mid", "Đà giá 24 giờ", esc((DV.analysis && DV.analysis.title) || DV.label || ""));
+    const CP = L.history_test && L.history_test.compass, lens = (k) => CP && CP.lenses ? CP.lenses.find((x) => x.key === k) : null;
+    const dv = lens("deriv"); if (dv && dv.score != null) add("lev", dv.score >= 80 ? "warn" : "mid", "Phái sinh (la bàn)", `${dv.score}/100, ${esc(dv.band.toLowerCase())}`);
+    const FG = M.fng; if (FG) add("mood", FG.value < 25 ? "good" : FG.value > 75 ? "bad" : "mid", "Fear & Greed", `${FG.value}, ${FG.value < 25 ? "cực sợ" : FG.value < 45 ? "sợ" : FG.value <= 55 ? "trung tính" : FG.value <= 75 ? "tham" : "cực tham"}`);
+    if (C.phase) { const s = C.phase.stats[C.phase.key] || {}, b = C.base90; add("mood", s.up90 == null ? "mid" : s.up90 > b + 4 ? "good" : s.up90 < b - 4 ? "bad" : "mid", "Pha Dow", `${esc(C.phase.name)} từ ${ddmm(C.phase.since)}`); }
+    if (L.all && L.all.index != null) add("mood", "mid", "Tin tức, mạng xã hội", `${L.all.index}/100, ${L.all.index < 40 ? "tiêu cực" : L.all.index > 60 ? "tích cực" : "trung tính"}`);
+    if (C.scores) { const v = C.scores.value.score; add("cycle", v < 20 ? "good" : v > 80 ? "bad" : "mid", "Định giá on-chain", `${v}/100, ${v < 20 ? "rất rẻ" : v < 40 ? "rẻ" : v < 60 ? "trung bình" : v < 80 ? "đắt" : "rất đắt"}`);
+      const w = C.scores.whale.score; add("cycle", w < 40 ? "bad" : w >= 60 ? "good" : "mid", "Cá mập", `${w}/100, ${w < 20 ? "đang bán mạnh" : w < 40 ? "đang phân phối" : w < 60 ? "chờ" : w < 80 ? "đang gom" : "gom mạnh"}`); }
+    const cy = lens("cycle"); if (cy && cy.score != null) add("cycle", cy.score < 20 ? "good" : cy.score > 80 ? "bad" : "mid", "Vị trí chu kỳ", `${esc(cy.band)} (${cy.score}/100), cách đo như Glassnode`);
+    const Lv = C.levels && C.levels.items, pxNow = C.price;
+    if (Lv && Lv.sth) add("cycle", pxNow < Lv.sth.v ? "bad" : "good", "Giá vốn người mua 155 ngày", `${num(Lv.sth.v)} $: giá đang ${pxNow < Lv.sth.v ? "thấp hơn" : "cao hơn"} ${vnN(Math.abs(pxNow / Lv.sth.v - 1) * 100, 0)}%`);
+    const Hh = C.hash; if (Hh && Hh.m30 != null) add("cycle", Hh.cap ? "warn" : "mid", "Thợ đào (Hash Ribbons)", Hh.cap ? `đang đầu hàng${Hh.since ? " từ " + ddmm(Hh.since) : ""} (TB 30 ngày ${vnN(Hh.m30, 0)} < TB 60 ngày ${vnN(Hh.m60, 0)} EH/s)` : "bình thường");
+    const CJ = typeof CY !== "undefined" && CY.J; if (CJ && CJ.hi && pxNow) { const hi = CJ.hi.slice(-800).filter((v) => v != null), pk = Math.max(...hi), ip = CJ.hi.lastIndexOf(pk), mo = Math.round((CJ.hi.length - 1 - ip) / 30.4);
+      add("cycle", "mid", "Chu kỳ halving", `${mo} tháng sau đỉnh, giá ${sgnP((pxNow / pk - 1) * 100, 0)}%`); }
+    return it;
+  }
+  function ovTone(list, k) {
+    const b = list.filter((x) => x[0] === "bad").length, g = list.filter((x) => x[0] === "good").length;
+    if (!list.length) return ["mid", "–"];
+    return b > g ? ["bad", "Cản"] : g > b ? ["good", k === "cycle" ? "Đỡ dài hạn" : "Đỡ"] : ["mid", "Trung tính"];
+  }
+  function ovFill() {
+    const C = CTX.C; if (!C || !C.scores || !$("ov-groups")) return;
+    const it = ovItems(), tones = {};
+    $("ov-groups").innerHTML = OVG.map(([k, name]) => { const [t, lab] = tones[k] = ovTone(it[k], k);
+      return `<a class="ovg ovg-${t}" href="#g-${k}"><div class="ovg-h"><b>${name}</b><span class="ovg-tag">${lab}</span></div>
+        <ul>${it[k].map(([tn, n, v]) => `<li><i style="background:${OVC[tn]}"></i><span>${esc(n)}</span><em>${v}</em></li>`).join("") || `<li class="note">Đang tải…</li>`}</ul><span class="ovg-more">Mở chi tiết</span></a>`; }).join("");
+    OVG.forEach(([k]) => { const el = $("dgt-" + k); if (el) { el.className = "ovg-tag dg-tag ovg-" + tones[k][0]; el.textContent = tones[k][1]; } });
+    const nb = Object.values(tones).filter((x) => x[0] === "bad").length, ng = Object.values(tones).filter((x) => x[0] === "good").length;
+    // Kết luận
+    const L = (S.sv && S.sv.L) || {}, B = L.market && L.market.btc, PH = CTX.ph, P = C.phase, H = C.horizons, v = C.scores.value.score;
+    const bb = PH && PH.phases && PH.phases[4] && PH.phases[4].on, p4 = PH && PH.phases && PH.phases[3] && PH.phases[3].late;
+    const vw = v < 20 ? "rẻ" : v < 40 ? "khá rẻ" : v < 60 ? "trung bình" : v < 80 ? "đắt" : "rất đắt";
+    const lead = `BTC đang ở pha <em>${esc(P.name)}</em>${bb ? " và <em>Bloodbath</em>" : p4 ? ", <em>meme bùng nổ khi BTC gần đỉnh</em>" : ""}, ${v < 40 ? "nhưng" : "và"} định giá ${vw}${v < 20 ? ` (rẻ hơn ${100 - v}% số ngày trong 4 năm)` : ""}`;
+    const CP = L.history_test && L.history_test.compass && L.history_test.compass.head;
+    const box = (h, cls) => `<div class="${cls}"><small>${esc(h.title.replace("Xu hướng ", "").replace(" tới", " tới"))}</small><b>${esc(h.label)}</b>${h.stat ? `<p>${esc(h.stat)}</p>` : ""}</div>`;
+    const tcl = (t) => t === "good" ? "ov-g" : t === "bad" ? "ov-b" : t === "warn" ? "ov-w" : "ov-n";
+    const px = B ? B.price : C.price;
+    $("ov-say").innerHTML = `<div class="ov-px"><b>${num(px)} $</b>${B && B.ch24 != null ? `<span class="tone-${B.ch24 < 0 ? "bad" : "good"}">${B.ch24 < 0 ? "▼" : "▲"} ${vnN(Math.abs(B.ch24), 2)}% 24 giờ</span>` : ""}${PH && PH.btc_off_hi != null ? `<span>thấp hơn đỉnh 1 năm ${vnN(Math.abs(PH.btc_off_hi), 0)}%</span>` : ""}</div>
+      <h1 class="ov-lead">${lead}</h1>
+      <div class="ov-hz">${box(H.short, tcl(H.short.tone))}${box(H.long, tcl(H.long.tone))}</div>
+      <p class="ov-why"><b>Vì sao:</b> ${nb}/6 nhóm lực đang cản, ${ng} nhóm đỡ (xem bên dưới).${CP ? ` La bàn kiểu Glassnode: ${CP.score}/100, ${esc(CP.band.toLowerCase())}.` : ""}</p>`;
+    ovCost(); ovTrack(); ovCond();
+  }
+  function costHtml(full) {
+    const C = CTX.C, Lv = C && C.levels; if (!Lv || !Lv.items) return "";
+    const px = (S.sv && S.sv.L.market && S.sv.L.market.btc && S.sv.L.market.btc.price) || C.price;
+    const rows = Object.entries(Lv.items).map(([k, x]) => ({ k, ...x })).concat([{ k: "now", name: "Giá hiện tại", v: px }]).sort((a, b) => b.v - a.v);
+    const st = Lv.stats || {};
+    const note = { sth: "Giá dưới mức này: phần lớn người mua trong 5 tháng qua đang lỗ, hay bán ra khi giá hồi về gần mức này.",
+      w200: "Giá dưới trung bình 200 tuần là vùng rẻ theo lịch sử.",
+      realized: st.realized && st.realized.up365 != null ? `Giá dưới mức này: từ 2014, ${st.realized.up365}% số ngày BTC cao hơn sau 1 năm (bình thường ${st.realized.base}%). Các đáy 2015, 2018, 2022 đều xuống gần hoặc dưới mức này.` : "" };
+    return `<div class="cost">${rows.map((r) => r.k === "now" ? `<div class="cost-r now"><b>${num(r.v)} $</b><span>Giá hiện tại</span><em></em></div>`
+      : `<div class="cost-r"><b>${num(r.v)} $</b><span>${esc(r.name)}${r.ch30 != null ? ` <i>${sgnP(r.ch30, 1)}% / 30 ngày</i>` : ""}<small>${esc(note[r.k] || "")}</small></span><em class="tone-${px < r.v ? "bad" : "good"}">giá ${px < r.v ? "thấp hơn" : "cao hơn"} ${vnN(Math.abs(px / r.v - 1) * 100, 0)}%</em></div>`).join("")}</div>
+      <p class="note">Các mức tính lại mỗi ngày. Giá vốn 155 ngày đổi nhanh nhất (theo giá mua gần đây), trung bình 200 tuần rất chậm, giá vốn toàn thị trường chậm. Nguồn: MVRV của Coin Metrics (trễ khoảng 1 tháng, nên giá vốn toàn thị trường là ước tính) và BGeometrics; số ngày ${[...new Set(Object.values(Lv.items).map((x) => ctxDate(x.asof)))].join(", ")}.${full ? " Giá cắt lên trên giá vốn 155 ngày nghĩa là người mua gần đây chuyển từ lỗ sang lãi, một dấu hiệu thị trường đổi chiều mà giới phân tích on-chain hay dùng." : ""}</p>`;
+  }
+  function ovCost() { const el = $("ov-cost"); if (!el) return; const h = costHtml(false); el.hidden = !h; el.innerHTML = h ? `<h2 class="hd-h2">Giá vốn của người nắm giữ</h2>${h}` : ""; const d = $("cost-box"); if (d) { d.innerHTML = costHtml(true); $("cost-sec").hidden = !d.innerHTML; } }
+  function ovTrack() {
+    const el = $("ov-track"), C = CTX.C; if (!el || !C.track || !C.track.rows) return;
+    const R = C.track.rows.map((r) => `<tr><td>${esc(r.say)} <span class="note" style="margin:0">(${esc(r.cond)})</span></td><td class="tone-${r.v > r.base + 4 ? "good" : r.v < r.base - 4 ? "bad" : "neutral"}" style="font-weight:600">${esc(r.hit)}</td><td>${r.base}% <span class="note" style="margin:0">từ ${r.since}</span></td></tr>`);
+    const PH = CTX.ph, LE = PH && PH.phases && PH.phases[3] && PH.phases[3].late_ev;
+    if (LE && LE.length) { const done = LE.filter((x) => x.drop != null); R.push(`<tr><td>Cảnh báo đỉnh <span class="note" style="margin:0">(meme bùng nổ khi BTC gần đỉnh)</span></td><td class="tone-bad" style="font-weight:600">${done.length}/${done.length} lần BTC lập đỉnh trong ${Math.min(...done.map((x) => x.peak_days))}–${Math.max(...done.map((x) => x.peak_days))} ngày rồi giảm ${Math.min(...done.map((x) => -x.drop))}–${Math.max(...done.map((x) => -x.drop))}%</td><td><span class="note" style="margin:0">từ 2020</span></td></tr>`); }
+    const Hh = C.hash, rc = Hh && Hh.recov && (Hh.recov["180"] || Hh.recov[180]);
+    if (rc && rc.n) R.push(`<tr><td>Thợ đào hết đầu hàng <span class="note" style="margin:0">(Hash Ribbons phục hồi)</span></td><td class="tone-${rc.up > rc.base + 4 ? "good" : "neutral"}" style="font-weight:600">${rc.up}% số lần BTC cao hơn sau 180 ngày (${rc.n} lần)</td><td>${rc.base}% <span class="note" style="margin:0">từ 2014</span></td></tr>`);
+    const g = C.track.graded || {}, f = C.track.log_from;
+    const from = f ? new Date(Date.parse(f) + 90 * 864e5).toISOString().slice(0, 10) : null;
+    el.innerHTML = `<h2 class="hd-h2">Hệ thống đã đúng bao nhiêu lần</h2><div class="tbl-wrap"><table class="ctx-tbl ov-tr"><thead><tr><th>Khi hệ thống nói</th><th>Kiểm chứng trên lịch sử</th><th>Bình thường</th></tr></thead><tbody>${R.join("")}</tbody></table></div>
+      <p class="note">"Bình thường" là tỷ lệ của mọi ngày bất kỳ trong cùng giai đoạn. ${g.n ? `Tự chấm theo nhật ký: ${g.n} ngày đã đủ 90 ngày, kết luận 1–3 tháng đúng chiều ${g.hit}%.` : `Tự chấm theo nhật ký kết luận (lưu mỗi ngày từ ${f ? ctxDate(f) : "–"}): kết quả đầu tiên có từ ${from ? ctxDate(from) : "–"}, khi đủ 90 ngày.`}</p>`;
+  }
+  function ovCond() {
+    const el = $("ov-cond"), C = CTX.C; if (!el) return;
+    const P = C.phase, apa = P.stats.apa || {}, PH = CTX.ph, b5 = PH && PH.phases && PH.phases[4], p4 = PH && PH.phases && PH.phases[3];
+    const ck = (ok) => ok ? "✓" : "▫";
+    const li = [];
+    if (P.to) li.push(`<li><div><b>Tâm lý sang pha ${esc(P.names[P.to.next][0])}</b>${P.to.next === "apa" ? " (tích luỹ theo Dow)" : ""}</div><span>${P.to.conds.map((c) => `${ck(c.ok)} ${esc(c.name)}: ${esc(c.val)}`).join(" · ")}</span>${P.to.next === "apa" && apa.up90 != null ? `<em>Từ 2018, ở pha Chán nản BTC cao hơn sau 90 ngày ${apa.up90}% số lần, sau 180 ngày ${apa.up180}%.</em>` : ""}</li>`);
+    if (b5) li.push(`<li><div><b>Pha 5 Bloodbath ${b5.on ? "tắt" : "đang tắt"}</b></div><span>${b5.on ? `Đang bật từ ${ddmm(b5.since)}: BTC ${sgnP(b5.v, 0)}% từ đỉnh 90 ngày, altcoin ${sgnP(b5.rel, 0)}% / 30 ngày (tắt khi một trong hai bớt giảm dưới 20%)` : `Lần bật gần nhất ${b5.last_on ? ctxDate(b5.last_on) : "–"}`}</span><em>Năm 2022 và từ 11/2025, Bloodbath bật lại nhiều lần liên tiếp trong thị trường giá xuống.</em></li>`);
+    li.push(`<li><div><b>Dấu hiệu đảo chiều lên: ${C.n_ok}/3</b></div><span>${C.signals.map((s) => `${ck(s.ok)} ${esc(s.name)} (${esc(s.now)})`).join(" · ")}</span></li>`);
+    if (p4) li.push(`<li><div><b>Cảnh báo đỉnh</b> (meme bùng nổ khi BTC gần đỉnh)</div><span class="${p4.late ? "tone-bad" : ""}">${p4.late ? "⚠ Đang bật" : "Chưa bật"}</span><em>6/6 lần trước, BTC lập đỉnh trong 1–5 tháng sau rồi giảm 19–48%.</em></li>`);
+    el.innerHTML = `<h2 class="hd-h2">Điều kiện để thị trường đổi trạng thái</h2><ul class="ov-cond">${li.join("")}</ul><div class="hd-exit" style="margin-top:14px">${ctxExitCompact(C)}</div>`;
+  }
+  // ---- Tab Chi tiết: xếp các mục của 3 tab cũ theo 6 nhóm ----
+  const DGMAP = { inst: ["Tiền thật đang làm gì", "Dòng tiền ETF Bitcoin", "ETF Ethereum", "Công ty niêm yết"], macro: ["Lãi suất Fed", "Dòng vốn giữa các thị trường", "Đô la Mỹ và BTC", "Bối cảnh vĩ mô", "Thị trường thế giới", "Lịch kinh tế Mỹ", "Lịch crypto tự động", "Số liệu vĩ mô Mỹ"],
+    liq: ["Toàn cảnh thị trường crypto", "Dòng tiền giữa BTC và altcoin"], lev: ["Thanh lý", "Cá voi Hyperliquid", "Đà giá đến từ đâu"], mood: ["Tâm lý đám đông theo lý thuyết Dow"],
+    cycle: ["Giá vốn của người nắm giữ", "Chu kỳ halving", "Định giá on-chain", "Thợ đào đầu hàng"] };
+  function detailBuild() {
+    const D = document.querySelector('.tabpanel[data-panel="detail"]'); if (!D || D.dataset.built) return; D.dataset.built = "1";
+    const src = ["money", "macro", "cycle"].map((t) => document.querySelector(`.tabpanel[data-panel="${t}"]`)).filter(Boolean);
+    const extra = { macro: `<section class="panel" id="flow-sec"><h2>Dòng vốn giữa các thị trường</h2><div id="ctx-ev" class="hd-flow"></div></section>`, mood: `<section class="panel" id="mood-sec"><h2>Tâm lý đám đông theo lý thuyết Dow</h2><div id="mood-box"><p class="loading">Đang tải…</p></div></section>`,
+      cycle: `<section class="panel" id="cost-sec" hidden><h2>Giá vốn của người nắm giữ</h2><div id="cost-box"></div></section><section class="panel" id="hash-sec" hidden><h2>Thợ đào đầu hàng (Hash Ribbons)</h2><div id="hash-box"></div></section>` };
+    const tmp = document.createElement("div"); tmp.innerHTML = extra.macro + extra.mood + extra.cycle;
+    const pool = [...src.flatMap((p) => [...p.children]), ...tmp.children];
+    const used = new Set();
+    OVG.forEach(([k, name, sub], i) => {
+      const h = document.createElement("div"); h.className = "dg-h"; h.id = "g-" + k;
+      h.innerHTML = `<span class="dg-n">${i + 1}</span><div><h2>${name}</h2><p>${sub}</p></div><span class="ovg-tag dg-tag" id="dgt-${k}"></span>`;
+      D.appendChild(h);
+      if (k === "inst") { const kp = pool.find((x) => x.id === "wk-kpi"); if (kp) { D.appendChild(kp); used.add(kp); } }
+      DGMAP[k].forEach((pre) => pool.filter((x) => !used.has(x) && x.matches && x.matches("section.panel") && x.querySelector("h2") && x.querySelector("h2").textContent.trim().startsWith(pre)).forEach((x) => { D.appendChild(x); used.add(x); }));
+      if (k === "mood") { const p = document.createElement("p"); p.className = "note dg-link"; p.innerHTML = 'Tin tức, tin lớn 48 giờ và bàn luận trên mạng xã hội ở tab <a href="#crowd">Tin tức</a>.'; D.appendChild(p); }
+    });
+    pool.filter((x) => !used.has(x) && x.parentNode && x.matches && x.matches("section.panel")).forEach((x) => D.appendChild(x));
+    src.forEach((p) => p.remove());
+  }
+  function moodRender() {
+    const el = $("mood-box"), C = CTX.C; if (!el || !C || !C.phase) return;
+    const P = C.phase, FG = S.sv && S.sv.L.market && S.sv.L.market.fng;
+    el.innerHTML = `<div class="hd-wave-wrap">${hdWave(P)}</div>
+      <div class="tbl-wrap"><table class="ctx-tbl"><thead><tr><th>Pha</th><th>Ý nghĩa</th><th>Sau 3 tháng tăng</th><th>Sau 6 tháng tăng</th><th>Tệ nhất 3 tháng</th></tr></thead><tbody>
+      ${P.order.map((k) => { const s = P.stats[k] || {}; return `<tr class="${k === P.key ? "on" : ""}"><td><b style="color:${PH_COL[k]}">${esc(P.names[k][0])}</b></td><td>${esc(P.names[k][1])}</td><td>${s.up90 ?? "–"}%</td><td>${s.up180 ?? "–"}%</td><td>${s.worst90 == null ? "–" : s.worst90 + "%"}</td></tr>`; }).join("")}</tbody></table></div>
+      <p class="note">${FG ? `Fear & Greed hiện ${FG.value}. ` : ""}Pha xác định từ giá so với trung bình 200 tuần, độ biến động, Fear & Greed và mức giảm từ đỉnh; kết quả giá tính từ 2018, bình thường ${C.base90}% số lần giá cao hơn sau 3 tháng. Kiểm chứng đầy đủ ở cuối tab Tổng quan, phần "Xem chi tiết".</p>`;
+  }
+  function hashRender() {
+    const el = $("hash-box"), Hh = CTX.C && CTX.C.hash; if (!el || !Hh || Hh.m30 == null || !Hh.hist) return; $("hash-sec").hidden = false;
+    const H = Hh.hist, n = H.t.length, all = H.m30.concat(H.m60).filter((v) => v != null), lo = Math.min(...all), hi = Math.max(...all), W = 1000, Ht = 160;
+    const y = (v) => (Ht - 8 - (v - lo) / (hi - lo || 1) * (Ht - 16)).toFixed(1), x = (i) => (i / (n - 1) * W).toFixed(1);
+    const pl = (a) => a.map((v, i) => v == null ? null : `${x(i)},${y(v)}`).filter(Boolean).join(" ");
+    let cap = ""; let s = -1; for (let i = 0; i <= n; i++) { const c = i < n && H.m30[i] != null && H.m60[i] != null && H.m30[i] < H.m60[i]; if (c && s < 0) s = i; if (!c && s >= 0) { cap += `<rect x="${x(s)}" y="0" width="${(i - s) / (n - 1) * W}" height="${Ht}" fill="var(--warn-bg)"/>`; s = -1; } }
+    const rc = Hh.recov || {}, r = (k) => rc[k] || rc[+k] || {};
+    el.innerHTML = `<h3 style="margin-top:0" class="${Hh.cap ? "tone-warn" : ""}">${Hh.cap ? `Thợ đào đang đầu hàng${Hh.since ? " từ " + ctxDate(Hh.since) : ""}` : "Thợ đào bình thường"}: hashrate TB 30 ngày ${vnN(Hh.m30, 0)} EH/s, TB 60 ngày ${vnN(Hh.m60, 0)} EH/s</h3>
+      <svg viewBox="0 0 ${W} ${Ht}" width="100%" height="170" preserveAspectRatio="none" style="display:block">${cap}<polyline points="${pl(H.m60)}" fill="none" stroke="var(--ink-3)" stroke-width="1.5" vector-effect="non-scaling-stroke"/><polyline points="${pl(H.m30)}" fill="none" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+      <div class="ctx-ends"><span>${ctxDate(H.t[0])}</span><span>đậm: TB 30 ngày · nhạt: TB 60 ngày · nền vàng: đầu hàng</span><span>${ctxDate(H.t[n - 1])}</span></div>
+      <div class="tbl-wrap" style="margin-top:10px"><table class="ctx-tbl"><thead><tr><th>Sau khi thợ đào hết đầu hàng</th><th>90 ngày</th><th>180 ngày</th><th>1 năm</th></tr></thead><tbody>
+        <tr><td>Số lần BTC cao hơn (${r(180).n || 0} lần từ 2014)</td><td>${r(90).up ?? "–"}%</td><td>${r(180).up ?? "–"}%</td><td>${r(365).up ?? "–"}%</td></tr>
+        <tr><td>Bình thường (mọi ngày từ 2014)</td><td>${r(90).base ?? "–"}%</td><td>${r(180).base ?? "–"}%</td><td>${r(365).base ?? "–"}%</td></tr>
+        <tr><td>Trung vị thay đổi giá</td><td>${sgnP(r(90).med, 0)}%</td><td>${sgnP(r(180).med, 0)}%</td><td>${sgnP(r(365).med, 0)}%</td></tr></tbody></table></div>
+      <p class="note">Hash Ribbons (Charles Edwards, 2019): khi sức mạnh mạng lưới trung bình 30 ngày tụt dưới trung bình 60 ngày, thợ đào lỗ đang tắt máy và bán BTC để trả chi phí. Khi đường 30 ngày cắt lên lại, áp lực bán từ thợ đào thường đã qua. Chỉ tính các đợt đầu hàng kéo dài từ 10 ngày. Nguồn hashrate: blockchain.com, số ngày ${ctxDate(Hh.asof)}.</p>`;
+  }
   function ctxRender() {
     const C = CTX.C, el = $("ctx-box");
     if (!C || !C.scores) { el.innerHTML = `<div class="msg">Chưa có số liệu bối cảnh (data/context.json). Máy chủ tính mỗi sáng lúc 6:41.</div>`; return; }
@@ -3050,17 +3260,13 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     const nCond = P.cond.filter((c) => c.ok).length;
     const eps = P.episodes.map((e) => `<tr><td>${ctxMY(e.from)}</td><td class="num">${vnN(e.px / 1000, 1)}K</td><td class="num ${e.f180 == null ? "" : e.f180 >= 0 ? "tone-good" : "tone-bad"}">${e.f180 == null ? "chưa đủ 6 tháng" : (e.f180 > 0 ? "+" : "") + e.f180 + "%"}</td></tr>`).join("");
     el.innerHTML = `<div class="ctx">
-      ${hdHero(C)}
-      ${chgHtml(C)}
+      <div class="ov-top"><div id="ov-say" class="ov-say"><p class="loading">Đang tổng hợp…</p></div><div class="ov-wave"><div class="ov-wt">Tâm lý đám đông theo lý thuyết Dow</div>${hdWave(P)}</div></div>
       ${age > 3 ? `<div class="msg">Số liệu bối cảnh đã cũ ${Math.floor(age)} ngày: lần tính hằng ngày gần đây chưa chạy được.</div>` : ""}
-      <div class="hd-watch"><div><h2 class="hd-h2">Cần theo dõi</h2><p class="hd-sub">Khi nào thị trường đảo chiều, và các mốc sắp tới.</p>
-        <div class="ctx-sigh"><b>Dấu hiệu xu hướng đổi chiều đi lên</b><div class="bar"><i style="width:${Math.max(3, C.n_ok / 3 * 100)}%"></i></div><b>${C.n_ok} / 3</b></div>
-        <div class="ctx-sig">${sig}</div>
-        <p class="note">Càng nhiều dấu hiệu bật, khả năng xu hướng tăng bắt đầu càng cao. Có thay đổi sẽ báo qua Telegram.</p>
-        <div class="hd-exit">${ctxExitCompact(C)}</div></div>
-        <div><h2 class="hd-h2">14 ngày tới</h2><p class="hd-sub">Các mốc có thể làm giá biến động mạnh.</p><div id="ctx-cal"></div></div></div>
-      <div class="hd-band hd-flow"><div id="ctx-ev" hidden></div></div>
-      <div id="ctx-world" class="hd-world"></div>
+      <section class="ov-sec"><h2 class="hd-h2">Toàn bộ chỉ số trên trang, xếp theo 6 nhóm</h2><div class="ov-six" id="ov-groups"></div>
+        <p class="note">Mỗi dòng là một mục trên trang. Chấm màu theo tác động lên BTC: đỏ bất lợi, xanh có lợi, xám trung tính, vàng cần để ý. Bấm vào nhóm để mở phần chi tiết.</p></section>
+      <section class="ov-sec" id="ov-cost" hidden></section>
+      <section class="ov-sec" id="ov-track"></section>
+      <div class="ov-two"><section class="ov-sec" id="ov-cond"></section><section class="ov-sec"><div id="ctx-cal"></div>${chgHtml(C)}</section></div>
       <div class="ctx-card"><details class="ctx-more" id="ctx-more"><summary>Xem chi tiết: kiểm chứng, lịch sử, từng chỉ số</summary>
         <div class="ctx-sec"><span class="n">1</span>Tâm lý đám đông theo lý thuyết Dow</div>
         ${ctxCycleSvg(P)}
@@ -3232,7 +3438,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     try { const r = await fetch("data/soso.json?t=" + Date.now(), { cache: "no-store" }); CTX.soso = r.ok ? await r.json() : null; } catch (e) { CTX.soso = null; }
     try { const r = await fetch("data/phases.json?t=" + Date.now(), { cache: "no-store" }); CTX.ph = r.ok ? await r.json() : null; } catch (e) { CTX.ph = null; }
     try { phRender(); } catch (e) { console.error(e); }
-    for (const f of [mwRender, calRender, bigRender, fedRender, altRender, treasRender, ctxEvLine, tickerRender]) { try { f(); } catch (e) { console.error(e); } }
+    for (const f of [mwRender, calRender, bigRender, fedRender, altRender, treasRender, ctxEvLine, tickerRender, ovFill, moodRender, hashRender]) { try { f(); } catch (e) { console.error(e); } }
   }
   /* ---------- Đô la Mỹ và BTC: nhóm hiện tại + bảng kiểm chứng từ 2015 (context.json → usd) ---------- */
   function usdRender() {
@@ -3395,7 +3601,8 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       const CJ = CY && CY.J, pk = CJ && CJ.hi ? Math.max(...CJ.hi.slice(-800).filter((v) => v != null)) : null; // đỉnh trong ngày, cùng nguồn với khối Chu kỳ halving
       sum.cycle = `<b>Định giá ${V.score}/100</b>${mv ? ` (MVRV ${esc(mv)})` : ""}: ${esc(C.horizons.long.label.toLowerCase())} cho 1–2 năm. ${pk ? `Giá thấp hơn đỉnh chu kỳ ${vnN((1 - C.price / pk) * 100, 0)}%; các chu kỳ trước giảm 76–85% trước khi tạo đáy.` : ""}`;
     }
-    for (const t of ["money", "macro", "cycle", "crowd"]) {
+    detailBuild();
+    for (const t of ["detail", "crowd"]) {
       const panel = document.querySelector(`.tabpanel[data-panel="${t}"]`); if (!panel) continue;
       let box = panel.querySelector(":scope > .tab-intro");
       if (!box) { box = document.createElement("div"); box.className = "tab-intro"; panel.prepend(box); }
@@ -3405,7 +3612,8 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       secs.forEach((x, i) => { if (!x.id) x.id = `${t}-s${i}`; });
       box.innerHTML = sum[t] ? `<p class="ti-sum">${sum[t]}</p>` : "";
       box.hidden = !sum[t];
-      nav.innerHTML = `<nav class="ti-toc" aria-label="Mục trong tab">${secs.map((x) => `<a href="#${x.id}" data-sec="${x.id}">${esc(x.querySelector("h2").innerText.split(":")[0])}</a>`).join("")}</nav>`;
+      const navs = t === "detail" ? [...panel.querySelectorAll(":scope > .dg-h")] : secs;
+      nav.innerHTML = `<nav class="ti-toc" aria-label="Mục trong tab">${navs.map((x) => `<a href="#${x.id}" data-sec="${x.id}">${esc(x.querySelector("h2").innerText.split(":")[0])}</a>`).join("")}</nav>`;
       const ab = $("appbar"); if (ab) document.documentElement.style.setProperty("--toc-top", ab.offsetHeight + "px");
       secs.forEach((x) => {
         const h = x.querySelector("h2");
@@ -3448,7 +3656,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     (Cc.manual || []).forEach((e) => ev.push({ d: e.date, t: esc(e.title), s: "nhập tay", k: ["Sự kiện", "var(--ink-2)", "var(--neutral-bg)"] }));
     const ev14 = ev.filter((e) => days(e.d) >= 0 && days(e.d) <= 14).sort((a, b) => a.d < b.d ? -1 : 1);
     const cEl = $("ctx-cal");
-    if (cEl) cEl.innerHTML = `<div class="ctx-lbl">Lịch 14 ngày tới<span class="t">tự động</span></div>` + (ev14.length ? ev14.map((e) => `<div class="ctx-cal"><b>${e.d.slice(8)}/${e.d.slice(5, 7)}</b><div>${e.t}<div class="note" style="margin:0">${e.s}</div></div><span class="ctx-exlvl" style="color:${e.k[1]};background:${e.k[2]}">${e.k[0]}</span></div>`).join("") : `<p class="note">Không có sự kiện lớn trong 14 ngày tới.</p>`) + `<p class="note">Lịch đầy đủ ở tab <a href="#macro">Vĩ mô &amp; lịch</a>.</p>`;
+    if (cEl) cEl.innerHTML = `<div class="ctx-lbl">Lịch 14 ngày tới<span class="t">tự động</span></div>` + (ev14.length ? ev14.map((e) => `<div class="ctx-cal"><b>${e.d.slice(8)}/${e.d.slice(5, 7)}</b><div>${e.t}<div class="note" style="margin:0">${e.s}</div></div><span class="ctx-exlvl" style="color:${e.k[1]};background:${e.k[2]}">${e.k[0]}</span></div>`).join("") : `<p class="note">Không có sự kiện lớn trong 14 ngày tới.</p>`) + `<p class="note">Lịch đầy đủ ở tab <a href="#macro">Chi tiết, nhóm Vĩ mô</a>.</p>`;
     // Dòng tiền đang đi đâu (thay dải toàn thị trường)
     const el = $("ctx-ev");
     if (el) { const h = flowHtml(M, W); el.hidden = !h; if (h) el.innerHTML = h; }
@@ -3596,7 +3804,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
 
 
   /* ---------- Tab ---------- */
-  const TABS = ["overview", "crowd", "money", "macro", "cycle", "events", "method"];
+  const TABS = ["overview", "detail", "crowd", "events", "method"];
   /* ---------- Dòng tiền ETF BTC ---------- */
   // Máy chủ lưu data/etf.json (nguồn TFTC); nếu tệp đó cũ hoặc thiếu, trình duyệt thử tự đọc TFTC.
   const ETF = { data: null, src: null, err: null, range: store.get("tamly-etf-range", "3T"), chart: null, busy: false, loaded: false, tried: false, pending: false };
@@ -3709,22 +3917,26 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     }).catch((e) => { el.innerHTML = `<div class="msg">${esc(e.message)}</div>`; });
   }
   function showTab(t, scroll) {
-    if (t === "events") t = "macro";
+    detailBuild();
+    const GO = { money: "g-inst", macro: "g-macro", events: "g-macro", cycle: "g-cycle" }[t] || (/^g-/.test(t) ? t : null);
+    if (GO) t = "detail";
     if (!TABS.includes(t)) t = "overview";
     document.querySelectorAll("#tabs button").forEach((b) => { const on = b.dataset.tab === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
     document.querySelectorAll(".tabpanel").forEach((p) => { p.hidden = p.dataset.panel !== t; });
     store.set("tamly-tab", t);
     try { if (location.hash.slice(1) !== t) history.replaceState(null, "", "#" + t); } catch (e) { /* bỏ qua */ }
-    if (scroll) window.scrollTo(0, 0);
-    if (t === "money" && typeof hlRefresh === "function" && Date.now() - (HL.posT || 0) > 5 * 60e3) setTimeout(hlRefresh, 300);
-    if (t === "cycle") setTimeout(() => { if (CY.pending) cyDraw(); else try { CY.c1 && CY.c1.resize(); CY.c2 && CY.c2.resize(); CY.place && CY.place(); } catch (e) { /* bỏ qua */ } }, 60);
+    if (GO) setTimeout(() => { const g = document.getElementById(GO); if (g) g.scrollIntoView({ block: "start" }); }, 80);
+    else if (scroll) window.scrollTo(0, 0);
+    if (t === "detail" && typeof hlRefresh === "function" && Date.now() - (HL.posT || 0) > 5 * 60e3) setTimeout(hlRefresh, 300);
+    if (t === "detail") setTimeout(() => { if (CY.pending) cyDraw(); else try { CY.c1 && CY.c1.resize(); CY.c2 && CY.c2.resize(); CY.place && CY.place(); } catch (e) { /* bỏ qua */ } }, 60);
     if (t === "overview") setTimeout(() => { try { CTX.c1 && CTX.c1.resize(); CTX.c2 && CTX.c2.resize(); } catch (e) { /* bỏ qua */ } }, 60);
-    if (t === "money") setTimeout(() => { if (ETF.pending) etfDraw(); else if (ETF.chart) try { ETF.chart.resize(); } catch (e) { /* bỏ qua */ } }, 60);
+    if (t === "detail") setTimeout(() => { if (ETF.pending) etfDraw(); else if (ETF.chart) try { ETF.chart.resize(); } catch (e) { /* bỏ qua */ } }, 60);
   }
   document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab, true)));
   window.addEventListener("hashchange", () => showTab(location.hash.slice(1), false));
   $("next-ev").style.cursor = "pointer";
   $("next-ev").addEventListener("click", () => showTab("macro", true));
+  document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest('a[href^="#g-"]'); if (!a) return; e.preventDefault(); showTab(a.getAttribute("href").slice(1), false); });
   showTab(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : store.get("tamly-tab", "overview"), false);
   ctxLoad();
 
@@ -3816,7 +4028,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       $("p2").textContent = `giữ ${kept.length}, loại ${col.items.length - kept.length}`;
       S.mode = "lex"; ENGINE.score(S.kept, null);
     }
-    const steps = [renderFilter, renderAttention, renderPositioning, renderBTC, renderCal, renderMacro, renderReliability, renderAlertNote, renderModelCompare, renderDrivers, renderLiq24, renderWhales, renderETF, renderCycle, renderEvents, renderHistTest, renderCompass, afterScore];
+    const steps = [renderFilter, renderAttention, renderPositioning, renderBTC, renderCal, renderMacro, renderReliability, renderAlertNote, renderModelCompare, renderDrivers, renderLiq24, renderWhales, renderETF, renderCycle, renderEvents, renderHistTest, renderCompass, afterScore, ovFill, moodRender];
     steps.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
     const failed = keys.filter((k) => S.err[k]).map((k) => SRC_NAME[k]).concat(Object.keys(col.errs || {}));
     $("updated").textContent = failed.length ? `Không tải được: ${failed.join(", ")}` : "";
