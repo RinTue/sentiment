@@ -3268,7 +3268,13 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       <div><b>${esc(p.name)}</b><div class="note" style="margin:0">Bật khi ${esc(p.need)}</div></div>
       <div class="ph-v">${sg(p.v)}%<small>${i === 0 ? `hơn altcoin ${sg(p.rel)} điểm` : `so với BTC ${sg(p.rel)} điểm`}</small></div>
       <div class="ph-st">${p.on ? `<span class="fl-pill" style="background:var(--pc);color:#fff">Bật từ ${dd(p.since)}</span>${p.late ? `<div class="tone-bad" style="font-weight:700;font-size:.8rem;margin-top:3px">⚠ Giai đoạn cuối</div>` : ""}` : `<span class="note" style="margin:0">Tắt · lần bật gần nhất ${dd(p.last_on)}</span>`}</div></div>`).join("");
-    const lateBox = `<div class="msg" style="margin:10px 0 0">${P.phases[3].late ? "<b>⚠ Meme đang bùng nổ khi BTC còn gần đỉnh 1 năm: dấu hiệu giai đoạn cuối.</b> " : "<b>Điều đáng để ý nhất là pha 4 khi BTC còn gần đỉnh.</b> "}Từ 2020, có 6 lần meme bùng nổ lúc BTC cách đỉnh 1 năm dưới 20% (12/2020, 10/2021, 3/2024, 11/2024, 5/2025, 7/2025). Cả 6 lần, BTC lập đỉnh trong 12–149 ngày sau (thường khoảng 1–3 tháng) rồi giảm 19–48% từ đỉnh đó; 4/6 lần giảm từ 26% trở lên. Hai lần meme bật khi BTC còn xa đỉnh (7/2020, 10/2022) thì không phải đỉnh. Mới có 6 lần nên chỉ là bằng chứng gợi ý; pha 4 không cho biết đỉnh đến chính xác lúc nào. Hiện BTC cách đỉnh 1 năm ${vnN(Math.abs(P.btc_off_hi || 0), 0)}%.</div>`;
+    const lateBox = `<div class="msg" style="margin:10px 0 0;line-height:1.55"><b>⚠ Đáng chú ý nhất: meme bùng nổ khi BTC đang gần đỉnh.</b><br>
+      Đã xảy ra 6 lần từ 2020. Cả 6 lần, BTC lên đỉnh trong vòng 1–3 tháng sau đó rồi giảm 20–50%.<br>
+      Hiện tại: <b>${P.phases[3].late ? "đang xảy ra" : `chưa có`}</b>${P.phases[3].late ? "" : ` (BTC đang thấp hơn đỉnh ${vnN(Math.abs(P.btc_off_hi || 0), 0)}%)`}.
+      <details style="margin-top:6px"><summary style="cursor:pointer">Xem 6 lần đó</summary>
+      <div class="tbl-wrap" style="margin-top:6px"><table class="ctx-tbl"><thead><tr><th>Meme bùng nổ</th><th>BTC lên đỉnh sau</th><th>Rồi giảm</th></tr></thead><tbody>
+      ${[["12/2020", "114 ngày", "47%"], ["10/2021", "34 ngày", "48%"], ["3/2024", "12 ngày", "26%"], ["11/2024", "69 ngày", "28%"], ["5/2025", "149 ngày", "19%"], ["7/2025", "77 ngày", "32%"]].map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="tone-bad">−${r[2]}</td></tr>`).join("")}</tbody></table></div>
+      <p class="note" style="margin:6px 0 0">"Gần đỉnh" là BTC thấp hơn đỉnh 1 năm không quá 20%. Hai lần meme bùng nổ khi BTC còn xa đỉnh (7/2020, 10/2022) thì không có cú sập này. Mới có 6 lần nên chỉ là gợi ý, và không biết trước đỉnh đến đúng ngày nào.</p></details></div>`;
     const H = P.hist, n = H.t.length, W = 1000, top = 130, lane = 14, Ht = top + 4 * lane + 4;
     const lp = H.px.map((v) => Math.log(v)), lo = Math.min(...lp), hi = Math.max(...lp);
     const x = (i) => (i / (n - 1) * W).toFixed(1);
@@ -3277,7 +3283,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     const segs = [0, 1, 2, 3].map((k) => { const out = []; let st = -1;
       for (let i = 0; i <= n; i++) { const o = i < n && H.on[i][k] === "1"; if (o && st < 0) st = i; if (!o && st >= 0) { out.push([st, i]); st = -1; } }
       const m = []; out.forEach((g) => { if (m.length && g[0] - m.at(-1)[1] <= 7) m.at(-1)[1] = g[1]; else m.push(g.slice()); });
-      return m.filter((g) => g[1] - g[0] >= 3); });
+      return m.filter((g) => g[1] - g[0] >= (k === 3 ? 1 : 3)); });
     const yrs = []; H.t.forEach((t, i) => { if (t.slice(5, 10) <= "01-03" && (!yrs.length || yrs.at(-1)[1] !== t.slice(0, 4))) yrs.push([i, t.slice(0, 4)]); });
     const pc = (i) => (i / (n - 1) * 100).toFixed(2) + "%";
     const grid = yrs.map(([i]) => `<i class="ph-yl" style="left:${pc(i)}"></i>`).join("");
@@ -3289,7 +3295,8 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       <p class="hd-sub" style="margin:0 0 10px"><b>${head}.</b></p>
       <div class="ph-rows">${rows}</div>${lateBox}
       <div class="ctx-card" style="margin-top:12px"><div class="note" style="margin:0 0 6px">Lịch sử từ ${dd(P.since)}: đường xám là giá BTC (thang log); mỗi hàng bên dưới tô màu những lúc pha đó bật</div>${svg}</div>
-      <p class="note">Mô hình phổ biến: tiền vào BTC trước, rồi lan sang ETH, altcoin lớn và vừa, cuối cùng là meme coin; sau pha cuối thường là đợt giảm mạnh. Đo bằng mức tăng 30 ngày của từng nhóm so với BTC, giá ngày từ OKX. Kiểm lại 2020–2026: đợt 2020–21 đi gần đúng thứ tự (BTC tháng 10–12/2020, ETH và altcoin tháng 1–2/2021, meme tháng 2 và 4–5/2021, rồi sập tháng 5/2021); đợt 2024–25 không theo thứ tự: meme bật ngay tháng 3/2024 cùng lúc với BTC, ETH chỉ bật mạnh tháng 5 và 7–8/2025. Pha 1–3 vừa bật không cho biết gì rõ về giá BTC sau đó; riêng pha 4 lúc BTC gần đỉnh có ý nghĩa như ô cảnh báo bên trên. Thiếu: coin vốn hoá nhỏ ngoài 39 đồng lớn, nên pha 4 chỉ đo bằng DOGE, SHIB, PEPE. Telegram báo khi một pha bật lại sau ít nhất 30 ngày tắt.</p></div>`;
+      <p class="note">Cách đọc: tiền thường vào BTC trước, rồi sang ETH, altcoin, cuối cùng là meme. Ô này cho biết tiền đang ở nhóm nào, không phải tín hiệu mua bán.</p>
+      <details class="note"><summary style="cursor:pointer">Cách tính và kiểm chứng</summary><p class="note" style="margin:6px 0 0">Mỗi pha bật khi nhóm đó tăng mạnh trong 30 ngày và hơn BTC rõ (giá ngày từ OKX, 39 đồng lớn). Đợt 2020–21 đi gần đúng thứ tự; đợt 2024–25 thì meme chạy sớm cùng BTC, ETH chạy muộn. Pha 1–3 vừa bật không cho biết gì rõ về giá BTC sau đó. Pha 4 hiện chỉ đo bằng DOGE, SHIB, PEPE. Telegram báo khi một pha bật lại sau ít nhất 30 ngày tắt.</p></details></p></div>`;
   }
   /* ---------- SoSoValue: lãi suất Fed, ETF ETH/SOL, công ty mua BTC (data/soso.json) ---------- */
   const pctR = (b) => vnN(b / 100, 2) + "%", rngR = (r) => { const [a, b] = r.split("-").map(Number); return `${vnN(a / 100, 2)}–${vnN(b / 100, 2)}%`; };

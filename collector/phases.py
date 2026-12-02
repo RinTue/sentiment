@@ -85,12 +85,13 @@ def run() -> dict:
                        "v": round(val[0], 1) if val[0] is not None else None,
                        "rel": round(val[0] - val[1], 1) if val[0] is not None and val[1] is not None else (round(b - g, 1) if i == 0 and g is not None else None),
                        "n_ev": len(ev), "ev": [ymd(t) for t in ev], "days_on": len(on_days)})
-    # dải lịch sử: mỗi tuần một điểm (gọn cho trang)
+    # dải lịch sử: mỗi 3 ngày một điểm (gọn cho trang); pha tính là bật nếu bật bất kỳ ngày nào trong 3 ngày đó
     hist = {"t": [], "px": [], "on": []}
-    for r in rows[::3]:
-        hist["t"].append(ymd(r[0]))
-        hist["px"].append(round(B[r[0]]))
-        hist["on"].append("".join("1" if x else "0" for x in r[5]))
+    for j in range(0, len(rows), 3):
+        grp = rows[j:j + 3]
+        hist["t"].append(ymd(grp[0][0]))
+        hist["px"].append(round(B[grp[0][0]]))
+        hist["on"].append("".join("1" if any(r[5][i] for r in grp) else "0" for i in range(4)))
     # Meme bùng nổ khi BTC còn gần đỉnh 1 năm (cách dưới 20%) = giai đoạn cuối của đợt tăng.
     # Kiểm lại 2020–2026: 6/6 lần như vậy, BTC lập đỉnh trong 12–149 ngày sau rồi giảm 19–48% từ đỉnh đó.
     hi = max(v for t, v in B.items() if d - 365 * DAY <= t <= d)
