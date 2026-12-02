@@ -1292,6 +1292,12 @@ def main() -> int:
         latest["etf"] = {"error": str(ex)[:200]}
         print("Lỗi dòng tiền ETF:", ex, file=sys.stderr)
     try:
+        import soso
+        latest["soso"] = soso.run()
+    except Exception as ex:  # noqa: BLE001
+        latest["soso"] = {"error": str(ex)[:200]}
+        print("Lỗi SoSoValue:", ex, file=sys.stderr)
+    try:
         import marketwide
         latest["marketwide"] = marketwide.run(latest)
     except Exception as ex:  # noqa: BLE001
