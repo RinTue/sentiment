@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T20:07:53Z",
+ "updated": "2026-12-03T21:07:51Z",
  "test_from": "2019-01-01",
  "split": "2023-01-01",
  "groups_name": {
@@ -570,6 +570,138 @@
     "skill": -3.2,
     "acc_strong": 43.3,
     "share_strong": 52
+   },
+   "pass": false,
+   "short": false
+  },
+  {
+   "key": "cot_lev",
+   "group": "cot",
+   "name": "Quỹ đầu cơ CME: long − short (theo OI)",
+   "from": "2018-04-13",
+   "now": -0.05642,
+   "rho30_tr": 0.066,
+   "rho30_te": 0.088,
+   "wf30": {
+    "n": 2529,
+    "from": "2019-12-01",
+    "acc": 50.2,
+    "base": 53.0,
+    "edge": -2.8,
+    "skill": -2.3,
+    "acc_strong": 47.2,
+    "share_strong": 15
+   },
+   "rho90_tr": 0.137,
+   "rho90_te": 0.148,
+   "wf90": {
+    "n": 2407,
+    "from": "2020-02-01",
+    "acc": 40.9,
+    "base": 44.4,
+    "edge": -3.4,
+    "skill": -4.9,
+    "acc_strong": 49.1,
+    "share_strong": 22
+   },
+   "pass": false,
+   "short": false
+  },
+  {
+   "key": "cot_am",
+   "group": "cot",
+   "name": "Quỹ quản lý tài sản CME: long − short",
+   "from": "2018-04-13",
+   "now": 0.07225,
+   "rho30_tr": -0.064,
+   "rho30_te": 0.051,
+   "wf30": {
+    "n": 2529,
+    "from": "2019-12-01",
+    "acc": 49.0,
+    "base": 53.0,
+    "edge": -4.0,
+    "skill": -7.0,
+    "acc_strong": 44.2,
+    "share_strong": 19
+   },
+   "rho90_tr": -0.065,
+   "rho90_te": 0.22,
+   "wf90": {
+    "n": 2407,
+    "from": "2020-02-01",
+    "acc": 44.3,
+    "base": 44.4,
+    "edge": -0.0,
+    "skill": -17.3,
+    "acc_strong": 47.7,
+    "share_strong": 38
+   },
+   "pass": false,
+   "short": false
+  },
+  {
+   "key": "cot_lev4",
+   "group": "cot",
+   "name": "Quỹ đầu cơ CME: thay đổi 4 tuần",
+   "from": "2018-05-11",
+   "now": 0.13496,
+   "rho30_tr": 0.062,
+   "rho30_te": 0.031,
+   "wf30": {
+    "n": 2498,
+    "from": "2020-01-01",
+    "acc": 52.2,
+    "base": 53.8,
+    "edge": -1.6,
+    "skill": -0.7,
+    "acc_strong": 18.4,
+    "share_strong": 3
+   },
+   "rho90_tr": -0.059,
+   "rho90_te": 0.087,
+   "wf90": {
+    "n": 2407,
+    "from": "2020-02-01",
+    "acc": 46.3,
+    "base": 47.8,
+    "edge": -1.5,
+    "skill": -0.5,
+    "acc_strong": 37.8,
+    "share_strong": 9
+   },
+   "pass": false,
+   "short": false
+  },
+  {
+   "key": "cot_am4",
+   "group": "cot",
+   "name": "Quỹ quản lý tài sản CME: thay đổi 4 tuần",
+   "from": "2018-05-11",
+   "now": -0.06021,
+   "rho30_tr": -0.03,
+   "rho30_te": -0.069,
+   "wf30": {
+    "n": 2498,
+    "from": "2020-01-01",
+    "acc": 51.5,
+    "base": 53.8,
+    "edge": -2.3,
+    "skill": -1.1,
+    "acc_strong": 41.8,
+    "share_strong": 7
+   },
+   "rho90_tr": 0.05,
+   "rho90_te": -0.035,
+   "wf90": {
+    "n": 2407,
+    "from": "2020-02-01",
+    "acc": 48.9,
+    "base": 47.8,
+    "edge": 1.1,
+    "skill": -4.1,
+    "acc_strong": 36.3,
+    "share_strong": 15
    },
    "pass": false,
    "short": false
@@ -1221,6 +1353,34 @@
     "share_strong": 39
    }
   },
+  "cot": {
+   "cols": [
+    "cot_lev",
+    "cot_am",
+    "cot_lev4",
+    "cot_am4"
+   ],
+   "wf30": {
+    "n": 2498,
+    "from": "2020-01-01",
+    "acc": 49.2,
+    "base": 53.8,
+    "edge": -4.6,
+    "skill": -11.7,
+    "acc_strong": 51.9,
+    "share_strong": 38
+   },
+   "wf90": {
+    "n": 2407,
+    "from": "2020-02-01",
+    "acc": 44.8,
+    "base": 47.8,
+    "edge": -3.0,
+    "skill": -23.2,
+    "acc_strong": 47.4,
+    "share_strong": 50
+   }
+  },
   "inst": {
    "cols": [
     "etf20",
@@ -1403,8 +1563,7 @@
   "base90": 57.5
  },
  "errors": {
-  "cot": "500 Server Error: Server Error for url: https://publicreporting.cftc.gov/resource/gpe5-46if.json?%24where=market_and_exchange_names+like+%27BITCOIN+-+CHICAGO+ME",
   "coinmetrics_whales": "403 Client Error: Forbidden for url: https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=AdrBalNtv1KCnt&frequency=1d&start_time="
  },
- "runtime_sec": 82
+ "runtime_sec": 83
 }
