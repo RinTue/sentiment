@@ -340,44 +340,45 @@ def brief_groups(latest: dict, C: dict) -> list:
             f"pha {last['k']} {html.escape(last['name'])}" if last else "chưa pha dòng tiền nào bật")
     FU = M.get("funding") or {}
     if FU.get("pct") is not None:
-        add("lev", "warn" if FU["pct"] >= 85 else "good" if FU["pct"] <= 15 else "mid", f"funding hạng {vn(FU['pct'])}/100")
+        add("lev", "warn" if FU["pct"] >= 85 else "bad" if FU["pct"] <= 15 else "mid", f"funding hạng {vn(FU['pct'])}/100")
     LS = M.get("ls") or {}
     if LS.get("buy") is not None:
         add("lev", "warn" if LS["buy"] >= 0.65 else "mid", f"tài khoản long {vn(LS['buy'] * 100)}%")
     FG = M.get("fng") or {}
     if FG.get("value") is not None:
-        add("mood", "good" if FG["value"] < 25 else "bad" if FG["value"] > 75 else "mid", f"Fear &amp; Greed {FG['value']}")
+        add("mood", "bad" if FG["value"] < 45 else "good" if FG["value"] > 55 else "mid", f"Fear &amp; Greed {FG['value']}")
     if C:
         Pp = C["phase"]
         s = Pp["stats"].get(Pp["key"]) or {}
-        add("mood", "good" if (s.get("up90") or 0) > C["base90"] + 4 else "bad" if s.get("up90") is not None and s["up90"] < C["base90"] - 4 else "mid", f"pha Dow {html.escape(Pp['name'])}")
+        add("mood", "bad" if Pp["key"] in ("pan", "wk") else "good" if Pp["key"] in ("eu", "rec") else "mid", f"pha Dow {html.escape(Pp['name'])}")
         v = C["scores"]["value"]["score"]
-        add("cycle", "good" if v < 20 else "bad" if v > 80 else "mid", f"định giá {v}/100")
+        add("cycle", "mid", f"định giá {v}/100")
         w = C["scores"]["whale"]["score"]
         add("cycle", "bad" if w < 40 else "good" if w >= 60 else "mid", f"cá mập {w}/100")
         cp = next((x for x in (((latest.get("history_test") or {}).get("compass") or {}).get("lenses") or []) if x.get("key") == "cycle"), None)
         if cp and cp.get("score") is not None:
-            add("cycle", "good" if cp["score"] < 20 else "bad" if cp["score"] > 80 else "mid", f"vị trí chu kỳ {html.escape(cp['band'])} ({cp['score']}/100)")
+            add("cycle", "bad" if cp["score"] < 20 else "mid", f"vị trí chu kỳ {html.escape(cp['band'])} ({cp['score']}/100)")
         Lv = (C.get("levels") or {}).get("items") or {}
         if Lv.get("sth"):
             px = (M.get("btc") or {}).get("price") or C["price"]
             add("cycle", "bad" if px < Lv["sth"]["v"] else "good", f"giá vốn 155 ngày {vn(Lv['sth']['v'])} $ (giá {'thấp' if px < Lv['sth']['v'] else 'cao'} hơn {vn(abs(px / Lv['sth']['v'] - 1) * 100)}%)")
         Hh = C.get("hash") or {}
         if Hh.get("m30") is not None:
-            add("cycle", "warn" if Hh.get("cap") else "mid", "thợ đào đang đầu hàng" + (f" từ {Hh['since'][8:10]}/{Hh['since'][5:7]}" if Hh.get("since") else "") if Hh.get("cap") else "thợ đào bình thường")
+            add("cycle", "bad" if Hh.get("cap") else "mid", "thợ đào đang đầu hàng" + (f" từ {Hh['since'][8:10]}/{Hh['since'][5:7]}" if Hh.get("since") else "") if Hh.get("cap") else "thợ đào bình thường")
     names = {"inst": "Tiền tổ chức", "macro": "Vĩ mô", "liq": "Thanh khoản crypto", "lev": "Đòn bẩy", "mood": "Tâm lý", "cycle": "Chu kỳ, định giá"}
-    ico = {"bad": "🔴", "good": "🟢", "mid": "⚪"}
+    ico = {"bad": "🔴", "good": "🟢", "mid": "⚪", "warn": "🟡"}
     out, nb, ng = [], 0, 0
     for k, its in G.items():
         if not its:
             continue
         b, g = sum(t == "bad" for t, _ in its), sum(t == "good" for t, _ in its)
-        tone = "bad" if b > g else "good" if g > b else "mid"
+        b += 0.5 * sum(t == "warn" for t, _ in its)
+        tone = "bad" if b >= 2 and b > g else "good" if g >= 2 and g > b else "mid"
         nb += tone == "bad"
         ng += tone == "good"
         lab = {"bad": "tiêu cực", "good": "tích cực", "mid": "trung lập"}[tone]
         out.append(f"{ico[tone]} <b>{names[k]}</b> ({lab}): " + "; ".join(t for _, t in its))
-    return [f"<b>6 nhóm yếu tố</b>: {nb} tiêu cực, {ng} tích cực với BTC"] + out
+    return [f"<b>Hiện trạng 6 nhóm</b>: {nb} tiêu cực, {ng} tích cực"] + out
 
 
 def ctx_lines(C: dict) -> list:
