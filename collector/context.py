@@ -459,8 +459,10 @@ def run() -> dict:
     # Kết luận theo tầm nhìn
     m = sc["macro"]["score"]
     vb = sc["macro"]["verify"][bucket(m)]
-    st_short = [("Nghiêng giảm / đi ngang", "bad"), ("Hơi xấu, dễ đi ngang", "warn"), ("Trung tính", "neutral"),
-                ("Nghiêng tăng", "good"), ("Thuận lợi", "good")][bucket(m)]
+    # Nhãn 1–3 tháng lấy thẳng từ kiểm chứng: tỷ lệ giá cao hơn sau 3 tháng so với bình thường (không đặt chữ theo cảm tính)
+    dd_ = (vb["up90"] - base90) if vb.get("up90") is not None else 0
+    st_short = (("Nghiêng giảm", "bad") if dd_ <= -10 else ("Hơi nghiêng giảm", "warn") if dd_ <= -4 else
+                ("Trung lập", "neutral") if dd_ < 4 else ("Hơi nghiêng tăng", "good") if dd_ < 10 else ("Nghiêng tăng", "good"))
     mword = ["điều kiện tài chính rất thắt chặt", "điều kiện tài chính thắt chặt", "điều kiện tài chính trung tính",
              "điều kiện tài chính nới lỏng", "điều kiện tài chính rất nới lỏng"][bucket(m)]
     pword = {"pan": "thị trường còn hoảng loạn", "apa": "thị trường đang chán nản (vùng gom)", "rec": "thị trường đang hồi phục",
