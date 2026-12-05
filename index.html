@@ -727,7 +727,8 @@ section.panel.folded > h2 { margin-bottom: 0; }
 .cy-scg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .cy-sc { border: 1px solid var(--line); padding: 10px 12px; display: grid; gap: 6px; align-content: start; font-size: .86rem; }
 .cy-sch { display: flex; justify-content: space-between; gap: 8px; align-items: start; } .cy-sc > small { color: var(--ink-3); font-size: .78rem; line-height: 1.4; }
-.cy-sc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .cy-sc li.ok { font-weight: 600; }
+.cy-sc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; } .cy-sc li b { font-weight: 600; }
+.cy-ct { font-size: .8rem; color: var(--ink-2); margin-left: 1.4em; } .cy-cb { font-size: .76rem; color: var(--ink-3); margin-left: 1.4em; line-height: 1.35; }
 @media (max-width: 760px) { .cy-scg { grid-template-columns: minmax(0, 1fr); } }
 .cy-signs > small { color: var(--ink-3); font-size: .78rem; }
 .cy-tgs { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -2646,25 +2647,28 @@ if (typeof module !== "undefined") module.exports = ENGINE;
   }
   function cyScen(px) {
     const C = CTX.C, SO = CTX.soso || {}, PH = CTX.ph; if (!C || !C.levels) return "";
-    const Lv = C.levels.items || {}, Hh = C.hash || {}, P = C.phase || {}, F = SO.fed && SO.fed.meetings && SO.fed.meetings[0];
+    const Lv = C.levels.items || {}, Hh = C.hash || {}, P = C.phase || {}, F = SO.fed && SO.fed.meetings && SO.fed.meetings[0], U = C.usd, pn = P.now || {};
     const nSign = [Lv.realized && px < Lv.realized.v, Hh.m30 != null && !Hh.cap, P.key === "apa", Lv.sth && px > Lv.sth.v].filter(Boolean).length;
     const phDays = P.since ? Math.round((Date.now() - Date.parse(P.since)) / 864e5) : 0;
     let bbN = 0; if (PH && PH.hist) { let prev = "0"; PH.hist.t.forEach((t, i) => { const o = PH.hist.on[i][4] || "0"; if (t >= "2025-10-06" && o === "1" && prev === "0") bbN++; prev = o; }); }
+    const ur = (k) => U && U.rows ? U.rows.find((r) => r.key === k) : null, mv = (C.scores && C.scores.macro.verify) || [];
+    const apa = (P.stats && P.stats.apa) || {};
+    // [đạt?, tên, cần, hiện, cơ sở]
     const S = [
       ["A", "Chu kỳ 4 năm vẫn đúng, chỉ trễ vài tháng", "Pha giảm 2014–15 dài 406 ngày, hơn các lần khác khoảng 1 tháng.", [
-        [nSign >= 3, `Dấu hiệu đáy từ 3/4 trở lên (hiện ${nSign}/4)`],
-        [Hh.m30 != null && !Hh.cap, `Thợ đào hết đầu hàng (${Hh.cap ? "đang đầu hàng" : "đã phục hồi"})`],
-        [P.key === "apa", `Tâm lý sang pha Chán nản (hiện ${esc(P.name || "–")})`]]],
+        [nSign >= 3, "Dấu hiệu đáy", "từ 3/4", `${nSign}/4`, "mốc do hệ thống đặt (đa số dấu hiệu cùng xuất hiện), chưa kiểm chứng riêng"],
+        [Hh.m30 != null && !Hh.cap, "Thợ đào hết đầu hàng", "hashrate TB 30 ngày cắt lên trên TB 60 ngày", Hh.m30 != null ? `${vnN(Hh.m30, 0)} so với ${vnN(Hh.m60, 0)} EH/s` : "–", Hh.recov && Hh.recov["180"] ? `sau các lần như vậy, ${Hh.recov["180"].up}% số lần BTC cao hơn sau 180 ngày (bình thường ${Hh.recov["180"].base}%)` : ""],
+        [P.key === "apa", "Tâm lý sang pha Chán nản", "Fear & Greed TB 7 ngày từ 25 và biến động 30 ngày hạng dưới 60", `${pn.fng ?? "–"} và hạng ${pn.volr ?? "–"}`, apa.up90 != null ? `ở pha Chán nản, ${apa.up90}% số lần BTC cao hơn sau 90 ngày (bình thường ${C.base90}%)` : ""]]],
       ["B", "Đáy hai lần, kéo dài sang 2027", "2022: cực sợ tháng 6, đáy thật tháng 11 thấp hơn 18%. 2015 cũng kiểm tra lại đáy sau vài tháng.", [
-        [Lv.realized && px < Lv.realized.v, `Giá dưới giá vốn toàn thị trường (${Lv.realized ? kUsd(Lv.realized.v) : "–"})`],
-        [(P.key === "pan" || P.key === "apa") && phDays >= 90, `Hoảng loạn hoặc Chán nản kéo dài từ 90 ngày (hiện ${phDays} ngày)`],
-        [bbN >= 3, `Bloodbath bật lại nhiều lần từ đỉnh (${bbN} lần)`]]],
+        [Lv.realized && px < Lv.realized.v, "Giá dưới giá vốn toàn thị trường", `dưới ${Lv.realized ? kUsd(Lv.realized.v) : "–"}`, kUsd(px), "đáy 2015, 2018, 2022 thấp hơn mức này 20–31%"],
+        [(P.key === "pan" || P.key === "apa") && phDays >= 90, "Hoảng loạn hoặc Chán nản kéo dài", "từ 90 ngày", `${phDays} ngày (pha ${esc(P.name || "–")})`, "mốc do hệ thống đặt để tách một cú sập ngắn với thị trường giá xuống kéo dài, chưa kiểm chứng riêng"],
+        [bbN >= 3, "Bloodbath bật lại nhiều lần từ đỉnh", "từ 3 lần", `${bbN} lần`, "mốc do hệ thống đặt; năm 2022 pha này cũng bật lại nhiều lần (xem dải lịch sử các pha)"]]],
       ["C", "BTC chạy theo lãi suất và thanh khoản, không còn theo halving", "Đáy 12/2018 trùng lần tăng lãi suất cuối của Fed, đáy 11/2022 trùng lúc thị trường tin Fed chậm lại; đáy 2015 thì không (lãi suất bằng 0).", [
-        [F && F.hike != null && F.hike < 30, `Thị trường thôi đặt cược Fed tăng lãi suất (cuộc họp tới: ${F && F.hike != null ? vnN(F.hike, 0) + "% tăng" : "–"})`],
-        [C.usd && C.usd.c3m < 0, `Đô la yếu đi (3 tháng: ${C.usd ? (C.usd.c3m > 0 ? "+" : "") + vnN(C.usd.c3m, 1) + "%" : "–"})`],
-        [C.scores && C.scores.macro.score > 40, `Điểm vĩ mô vượt 40 (hiện ${C.scores ? C.scores.macro.score : "–"})`]]]];
+        [F && F.hike != null && F.hike < 60, "Thị trường thôi nghiêng về Fed tăng lãi suất", "xác suất tăng ở cuộc họp tới dưới 60%", F && F.hike != null ? `${vnN(F.hike, 0)}% (họp ${ddmm(F.d)})` : "–", "mốc do hệ thống đặt: dưới 60% là hết nghiêng về tăng (cùng mốc cảnh báo Telegram)"],
+        [U && U.c3m <= -1, "Đô la yếu đi", "giảm từ 1% trong 3 tháng", U ? `${U.c3m > 0 ? "+" : ""}${vnN(U.c3m, 1)}%` : "–", ur("dn1") && ur("flat") ? `khi đô la giảm 1–3% hoặc hơn, ${ur("dn1").up_all}–${ur("dn3").up_all}% số lần BTC cao hơn sau 90 ngày (đô la đi ngang: ${ur("flat").up_all}%)` : ""],
+        [C.scores && C.scores.macro.score >= 40, "Điểm vĩ mô", "từ 40", C.scores ? `${C.scores.macro.score}` : "–", mv[1] && mv[2] ? `vĩ mô 40–60: ${mv[2].up90}% số lần BTC cao hơn sau 3 tháng, so với ${mv[1].up90}% ở mức 20–40` : ""]]]];
     return `<div class="cy-scen"><h3>Kịch bản nào đang đúng</h3><p class="note" style="margin:0 0 8px">Cả hai cách dự phóng theo thời gian đã trượt ở chu kỳ này. Thay vì chọn trước, trang theo dõi các dấu hiệu đo được của từng kịch bản; kịch bản nào đạt nhiều dấu hiệu hơn theo thời gian thì đang đúng hơn.</p>
-      <div class="cy-scg">${S.map(([k, name, why, it]) => { const n = it.filter((x) => x[0]).length; return `<div class="cy-sc"><div class="cy-sch"><b>${k}. ${name}</b><span class="ovg-tag ${n >= 2 ? "ovg-warn" : "ovg-mid"}">${n}/${it.length}</span></div><small>${why}</small><ul>${it.map((x) => `<li class="${x[0] ? "ok" : ""}">${x[0] ? "✅" : "▫"} ${x[1]}</li>`).join("")}</ul></div>`; }).join("")}</div>
+      <div class="cy-scg">${S.map(([k, name, why, it]) => { const n = it.filter((x) => x[0]).length; return `<div class="cy-sc"><div class="cy-sch"><b>${k}. ${name}</b><span class="ovg-tag ${n >= 2 ? "ovg-warn" : "ovg-mid"}">${n}/${it.length}</span></div><small>${why}</small><ul>${it.map((x) => `<li class="${x[0] ? "ok" : ""}"><div>${x[0] ? "✅" : "▫"} <b>${x[1]}</b></div><div class="cy-ct">Cần: ${x[2]} · Hiện: <b>${x[3]}</b></div>${x[4] ? `<div class="cy-cb">${x[4]}</div>` : ""}</li>`).join("")}</ul></div>`; }).join("")}</div>
       <p class="note">Ba kịch bản có thể đúng một phần cùng lúc (ví dụ B và C). Mới có 4 chu kỳ để so, nên đây là cách theo dõi, không phải dự báo.</p></div>`;
   }
   function renderCycle() {
