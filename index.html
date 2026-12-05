@@ -2634,6 +2634,8 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     return { reanch, C, wr, wNow, P, N, today, t0, di, ds, H, cyc, cur, r, rLo, rHi, ratios, bears, bAvg, bLo, bHi, mid, early, late, fut, back, pHi, pLo,
       dec, decM, dds, ddLast, ddTr, A, B, aDone, lowPx, pback };
   }
+  // Khoảng dự phóng theo tháng (không ghi "± ngày": độ chính xác đó không có thật)
+  const cyRg = (M, lo, hi) => { const m = (i) => `${+M.ds(i).slice(5, 7)}/${M.ds(i).slice(0, 4)}`; return m(lo) === m(hi) ? `khoảng tháng ${m(lo)}` : `khoảng ${m(lo)} – ${m(hi)}`; };
   function cyBottomSigns(px) {
     const C = CTX.C; if (!C || !C.levels) return "";
     const Lv = C.levels.items || {}, Hh = C.hash || {}, P = C.phase || {};
@@ -2777,15 +2779,15 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     if (CY.proj && M.mid.length) {
       let bI = Math.max(M.mid[0].bot, today + 20), bY = Math.min(yNow, base[kc] + avgB);
       pr.push([ts(today), yNow], [ts(bI), bY], [ts(bI), null]);
-      pts.push({ coord: [ts(bI), bY], name: narrow ? "ĐÁY?" : (M.reanch ? (today > M.reanch.hHi ? `ĐÁY: chưa xác nhận\nđã qua cửa sổ theo halving (${my(M.reanch.hLo)}–${my(M.reanch.hHi)})` : `ĐÁY: chưa xác nhận\ncửa sổ theo halving đến ${my(M.reanch.hHi)}`) : M.mid[0].bot > today ? `ĐÁY ~${my(bI)}\ndự phóng ±${Math.round((M.late[0].bot - M.early[0].bot) / 2)} ngày` : "ĐÁY: chưa xác nhận"), symbolSize: 10, itemStyle: { color: PL.bg, borderColor: CYC.acc, borderWidth: 2, borderType: "dashed" }, label: { position: "bottom", distance: 14, color: CYC.acc } });
+      pts.push({ coord: [ts(bI), bY], name: narrow ? "ĐÁY?" : (M.reanch ? (today > M.reanch.hHi ? `ĐÁY: chưa xác nhận\nđã qua cửa sổ theo halving (${my(M.reanch.hLo)}–${my(M.reanch.hHi)})` : `ĐÁY: chưa xác nhận\ncửa sổ theo halving đến ${my(M.reanch.hHi)}`) : M.mid[0].bot > today ? `ĐÁY ~${my(bI)}\n${cyRg(M, M.early[0].bot, M.late[0].bot)}` : "ĐÁY: chưa xác nhận"), symbolSize: 10, itemStyle: { color: PL.bg, borderColor: CYC.acc, borderWidth: 2, borderType: "dashed" }, label: { position: "bottom", distance: 14, color: CYC.acc } });
       M.mid.forEach((m, k) => {
         const pkY = bY + 1, hY = bY + (m.h - bI) / (m.peak - bI) * 0.45;
         pa.push([ts(bI), bY], [ts(m.h), hY], [ts(m.h), null]); pb.push([ts(m.h), hY], [ts(m.peak), pkY], [ts(m.peak), null]);
         pts.push({ coord: [ts(m.h), hY], name: "₿", symbolSize: 18, itemStyle: { color: CYC.o, borderColor: PL.bg, borderWidth: 1.5 }, label: { position: "inside", color: "#14181b", fontWeight: 800, fontSize: 12, fontFamily: "Arial, sans-serif", backgroundColor: "transparent", padding: 0 } });
-        pts.push({ coord: [ts(m.peak), pkY], name: narrow ? `ĐỈNH ~${my(m.peak)}` : `ĐỈNH ~${my(m.peak)}\ndự phóng ±${Math.round((M.late[k].peak - M.early[k].peak) / 2)} ngày`, symbolSize: 10, itemStyle: { color: PL.bg, borderColor: CYC.boom, borderWidth: 2 }, label: { position: k === M.mid.length - 1 ? "left" : "top", distance: 10, color: CYC.boom } });
+        pts.push({ coord: [ts(m.peak), pkY], name: narrow ? `ĐỈNH ~${my(m.peak)}` : `ĐỈNH ~${my(m.peak)}\n${cyRg(M, M.early[k].peak, M.late[k].peak)}`, symbolSize: 10, itemStyle: { color: PL.bg, borderColor: CYC.boom, borderWidth: 2 }, label: { position: k === M.mid.length - 1 ? "left" : "top", distance: 10, color: CYC.boom } });
         const nx = M.mid[k + 1];
         if (nx) { const nY = pkY - 1 + avgB; pr.push([ts(m.peak), pkY], [ts(nx.bot), nY], [ts(nx.bot), null]);
-          pts.push({ coord: [ts(nx.bot), nY], name: narrow ? `ĐÁY ~${my(nx.bot)}` : `ĐÁY ~${my(nx.bot)}\ndự phóng ±${Math.round((M.late[k + 1].bot - M.early[k + 1].bot) / 2)} ngày`, symbolSize: 10, itemStyle: { color: PL.bg, borderColor: CYC.acc, borderWidth: 2 }, label: { position: "bottom", color: CYC.acc } });
+          pts.push({ coord: [ts(nx.bot), nY], name: narrow ? `ĐÁY ~${my(nx.bot)}` : `ĐÁY ~${my(nx.bot)}\n${cyRg(M, M.early[k + 1].bot, M.late[k + 1].bot)}`, symbolSize: 10, itemStyle: { color: PL.bg, borderColor: CYC.acc, borderWidth: 2 }, label: { position: "bottom", color: CYC.acc } });
           bI = nx.bot; bY = nY; }
       });
     }
@@ -2837,12 +2839,12 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       const lines = [{ xAxis: ts(today), label: { formatter: narrow ? "Hôm nay" : `Bạn đang ở đây · ${d(today)}`, color: PL.ink, position: "end", fontWeight: 600, distance: [0, 26] }, lineStyle: { color: PL.ink, type: "solid", width: 1.5 } }];
       const areas = [];
       if (CY.proj) {
-        const lab = (kind, i, lo, hi) => ({ xAxis: ts(i), label: { formatter: narrow ? `${kind} ~${my(i)}` : `${kind} ~${my(i)}\ndự phóng ±${Math.round((hi - lo) / 2)} ngày`, color: kind === "ĐÁY" ? CYC.acc : CYC.boom, fontSize: narrow ? 9 : 10, position: kind === "ĐÁY" ? "start" : "end" }, lineStyle: { color: kind === "ĐÁY" ? CYC.acc : CYC.boom, type: "dashed", width: 1.2 } });
+        const lab = (kind, i, lo, hi) => ({ xAxis: ts(i), label: { formatter: narrow ? `${kind} ~${my(i)}` : `${kind} ~${my(i)}\n${cyRg(M, lo, hi)}`, color: kind === "ĐÁY" ? CYC.acc : CYC.boom, fontSize: narrow ? 9 : 10, position: kind === "ĐÁY" ? "start" : "end" }, lineStyle: { color: kind === "ĐÁY" ? CYC.acc : CYC.boom, type: "dashed", width: 1.2 } });
         M.mid.forEach((m, k) => {
-          if (m.bot > today) lines.push(lab("ĐÁY", m.bot, M.early[k].bot, M.late[k].bot));
+          if (m.bot > today) lines.push(k === 0 && M.reanch ? { ...lab("ĐÁY", m.bot, m.bot, m.bot), label: { formatter: "ĐÁY: chưa xác nhận", color: CYC.acc, fontSize: narrow ? 9 : 10, position: "start" } } : lab("ĐÁY", m.bot, M.early[k].bot, M.late[k].bot));
           lines.push({ xAxis: ts(m.h), label: { show: !narrow, formatter: "₿ ~" + my(m.h), color: CYC.o, fontSize: 10, position: "start" }, lineStyle: { color: CYC.o, type: "dotted", width: 1 } });
           lines.push(lab("ĐỈNH", m.peak, M.early[k].peak, M.late[k].peak));
-          if (m.bot > today) areas.push([{ xAxis: ts(M.early[k].bot), itemStyle: { color: "rgba(154,216,74,.10)" } }, { xAxis: ts(M.late[k].bot) }]);
+          if (m.bot > today && !(k === 0 && M.reanch)) areas.push([{ xAxis: ts(M.early[k].bot), itemStyle: { color: "rgba(154,216,74,.10)" } }, { xAxis: ts(M.late[k].bot) }]);
           areas.push([{ xAxis: ts(M.early[k].peak), itemStyle: { color: "rgba(240,164,58,.12)" } }, { xAxis: ts(M.late[k].peak) }]);
         });
       }
