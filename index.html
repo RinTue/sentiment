@@ -723,6 +723,7 @@ section.panel.folded > h2 { margin-bottom: 0; }
 .cy-chk { font-size: .88rem; color: var(--ink-2); margin: 12px 0; }
 .cy-signs { font-size: .88rem; background: var(--panel-2); padding: 10px 14px; margin: 0 0 14px; border-left: 3px solid var(--ink-3); }
 .cy-signs ul { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 4px; } .cy-signs li small { color: var(--ink-3); margin-left: 4px; } .cy-signs li.ok { font-weight: 600; }
+.us-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } @media (max-width: 760px) { .us-grid { grid-template-columns: minmax(0, 1fr); } }
 .cy-scen { margin: 0 0 16px; } .cy-scen h3 { margin: 0 0 4px; }
 .cy-scg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .cy-sc { border: 1px solid var(--line); padding: 10px 12px; display: grid; gap: 6px; align-content: start; font-size: .86rem; }
@@ -3168,6 +3169,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     if (F && F.hike != null) { const side = F.hike >= 60 ? "tăng" : F.cut >= 60 ? "giảm" : null; add("macro", side === "tăng" ? "bad" : side === "giảm" ? "good" : "mid", `Fed họp ${ddmm(F.d)}`, side ? `${vnN(side === "tăng" ? F.hike : F.cut, 0)}% khả năng ${side} lãi suất` : `chưa rõ (tăng ${vnN(F.hike, 0)}%, giảm ${vnN(F.cut, 0)}%)`); }
     if (C.scores) { const v = C.scores.macro.score; add("macro", v < 40 ? "bad" : v >= 60 ? "good" : "mid", "Điểm vĩ mô", `${v}/100, ${v < 20 ? "thắt rất chặt" : v < 40 ? "thắt chặt" : v < 60 ? "trung tính" : v < 80 ? "nới lỏng" : "rất thuận"}`); }
     const U = C.usd; if (U) add("macro", U.c3m > 1 ? "bad" : U.c3m < -1 ? "good" : "mid", "Đô la Mỹ", `${sgnP(U.c3m, 1)}% trong 3 tháng`);
+    const US = CTX.us || (C.us || null); if (US && US.state) { const N = US.ndx || {}; add("macro", /giá xuống|khủng hoảng/.test(US.state) ? "bad" : /điều chỉnh|căng thẳng/.test(US.state) ? "warn" : "mid", "Chứng khoán Mỹ", `${US.state}: Nasdaq ${sgnP(N.dd, 1)}% từ đỉnh, VIX ${US.vix ? vnN(US.vix.v, 1) : "–"}; cổ phiếu trên chuỗi ${US.tok && US.tok.share != null ? vnN(US.tok.share, 2) + "% vốn hoá crypto" : "–"}`); }
     const SE = mw.sectors; if (SE && SE.items && SE.items.length) add("macro", SE.gap > 3 ? "bad" : SE.gap < -3 ? "good" : "mid", "Khẩu vị rủi ro chứng khoán", SE.gap > 3 ? "tiền chạy sang ngành phòng thủ" : SE.gap < -3 ? "tiền vào ngành tấn công" : `chưa nghiêng rõ (S&P 500 ${sgnP(SE.spy30, 1)}% / 30 ngày)`);
     const W = mw.world; if (W && W.head) add("macro", "mid", "Thế giới 7 ngày", W.head.replace(/\s*\(.*$/, "").replace(/\.$/, ""));
     const ST = M.stable; if (ST && ST.ch30 != null) add("liq", ST.ch30 < -1 ? "bad" : ST.ch30 > 1 ? "good" : "mid", "Stablecoin", `${sgnP(ST.ch30, 1)}% / 30 ngày`);
@@ -3272,13 +3274,13 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     el.innerHTML = `<h2 class="hd-h2">Điều kiện để thị trường đổi trạng thái</h2><ul class="ov-cond">${li.join("")}</ul><div class="hd-exit" style="margin-top:14px">${ctxExitCompact(C)}</div>`;
   }
   // ---- Tab Chi tiết: xếp các mục của 3 tab cũ theo 6 nhóm ----
-  const DGMAP = { inst: ["Tiền thật đang làm gì", "Dòng tiền ETF Bitcoin", "ETF Ethereum", "Công ty niêm yết"], macro: ["Lãi suất Fed", "Dòng vốn giữa các thị trường", "Đô la Mỹ và BTC", "Bối cảnh vĩ mô", "Thị trường thế giới", "Lịch kinh tế Mỹ", "Lịch crypto tự động", "Số liệu vĩ mô Mỹ"],
+  const DGMAP = { inst: ["Tiền thật đang làm gì", "Dòng tiền ETF Bitcoin", "ETF Ethereum", "Công ty niêm yết"], macro: ["Lãi suất Fed", "Chứng khoán Mỹ và crypto", "Dòng vốn giữa các thị trường", "Đô la Mỹ và BTC", "Bối cảnh vĩ mô", "Thị trường thế giới", "Lịch kinh tế Mỹ", "Lịch crypto tự động", "Số liệu vĩ mô Mỹ"],
     liq: ["Toàn cảnh thị trường crypto", "Dòng tiền giữa BTC và altcoin"], lev: ["Thanh lý", "Cá voi Hyperliquid", "Đà giá đến từ đâu"], mood: ["Tâm lý đám đông theo lý thuyết Dow"],
     cycle: ["Giá vốn của người nắm giữ", "Chu kỳ halving", "Định giá on-chain", "Thợ đào đầu hàng"] };
   function detailBuild() {
     const D = document.querySelector('.tabpanel[data-panel="detail"]'); if (!D || D.dataset.built) return; D.dataset.built = "1";
     const src = ["money", "macro", "cycle"].map((t) => document.querySelector(`.tabpanel[data-panel="${t}"]`)).filter(Boolean);
-    const extra = { macro: `<section class="panel" id="flow-sec"><h2>Dòng vốn giữa các thị trường</h2><div id="ctx-ev" class="hd-flow"></div></section>`, mood: `<section class="panel" id="mood-sec"><h2>Tâm lý đám đông theo lý thuyết Dow</h2><div id="mood-box"><p class="loading">Đang tải…</p></div></section>`,
+    const extra = { macro: `<section class="panel" id="us-sec" hidden><h2>Chứng khoán Mỹ và crypto</h2><div id="us-box"></div></section><section class="panel" id="flow-sec"><h2>Dòng vốn giữa các thị trường</h2><div id="ctx-ev" class="hd-flow"></div></section>`, mood: `<section class="panel" id="mood-sec"><h2>Tâm lý đám đông theo lý thuyết Dow</h2><div id="mood-box"><p class="loading">Đang tải…</p></div></section>`,
       cycle: `<section class="panel" id="cost-sec" hidden><h2>Giá vốn của người nắm giữ</h2><div id="cost-box"></div></section><section class="panel" id="hash-sec" hidden><h2>Thợ đào đầu hàng (Hash Ribbons)</h2><div id="hash-box"></div></section>` };
     const tmp = document.createElement("div"); tmp.innerHTML = extra.macro + extra.mood + extra.cycle;
     const pool = [...src.flatMap((p) => [...p.children]), ...tmp.children];
@@ -3516,8 +3518,9 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     try { const r = await fetch("data/marketwide.json?t=" + Date.now(), { cache: "no-store" }); CTX.mw = r.ok ? await r.json() : null; } catch (e) { CTX.mw = null; }
     try { const r = await fetch("data/soso.json?t=" + Date.now(), { cache: "no-store" }); CTX.soso = r.ok ? await r.json() : null; } catch (e) { CTX.soso = null; }
     try { const r = await fetch("data/phases.json?t=" + Date.now(), { cache: "no-store" }); CTX.ph = r.ok ? await r.json() : null; } catch (e) { CTX.ph = null; }
+    try { const r = await fetch("data/usmkt.json?t=" + Date.now(), { cache: "no-store" }); CTX.us = r.ok ? await r.json() : null; } catch (e) { CTX.us = null; }
     try { phRender(); } catch (e) { console.error(e); }
-    for (const f of [mwRender, calRender, bigRender, fedRender, altRender, treasRender, ctxEvLine, tickerRender, ovFill, moodRender, hashRender]) { try { f(); } catch (e) { console.error(e); } }
+    for (const f of [mwRender, calRender, bigRender, fedRender, altRender, treasRender, ctxEvLine, tickerRender, ovFill, moodRender, hashRender, usRender]) { try { f(); } catch (e) { console.error(e); } }
     try { if (CY.J) renderCycle(); } catch (e) { console.error(e); }
   }
   /* ---------- Đô la Mỹ và BTC: nhóm hiện tại + bảng kiểm chứng từ 2015 (context.json → usd) ---------- */
@@ -3585,6 +3588,34 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       <div class="ctx-card" style="margin-top:12px"><div class="note" style="margin:0 0 6px">Lịch sử từ ${dd(P.since)}: đường xám là giá BTC (thang log); mỗi hàng bên dưới tô màu những lúc pha đó bật</div>${svg}</div>
       <p class="note">Cách đọc: tiền thường vào BTC trước, rồi sang ETH, altcoin, cuối cùng là meme; sau đó là Bloodbath (bán tháo mạnh). Ô này cho biết tiền đang ở nhóm nào, không phải tín hiệu mua bán.</p>
       <details class="note"><summary style="cursor:pointer">Cách tính và kiểm chứng</summary><p class="note" style="margin:6px 0 0">Mỗi pha bật khi nhóm đó tăng mạnh trong 30 ngày và hơn BTC rõ (giá ngày từ OKX, 39 đồng lớn). Đợt 2020–21 đi gần đúng thứ tự; đợt 2024–25 thì meme chạy sớm cùng BTC, ETH chạy muộn. Pha 1–3 vừa bật không cho biết gì rõ về giá BTC sau đó. Pha 4 hiện chỉ đo bằng DOGE, SHIB, PEPE. Telegram báo khi một pha bật lại sau ít nhất 30 ngày tắt.</p></details></p></div>`;
+  }
+
+  /* ---------- Chứng khoán Mỹ và crypto (data/usmkt.json) ---------- */
+  function usRender() {
+    const U = CTX.us || (CTX.C && CTX.C.us), el = $("us-box"); if (!U || !el) return; $("us-sec").hidden = false;
+    const T = U.tok || {}, R = U.corr || {}, N = U.ndx || {}, V = U.vix || {}, H = U.hy || {}, th = U.th || { l1: 1, l2: 0.5, dd: -10 };
+    const bUsd2 = (v) => v == null ? "–" : v >= 1e9 ? vnN(v / 1e9, 1) + " tỷ $" : vnN(v / 1e6, 0) + " triệu $";
+    const row = (ok, name, need, now, why) => `<li class="${ok ? "ok" : ""}"><div>${ok ? "✅" : "▫"} <b>${name}</b></div><div class="cy-ct">Cần: ${need} · Hiện: <b>${now}</b></div>${why ? `<div class="cy-cb">${why}</div>` : ""}</li>`;
+    const nOk = (U.l1 ? 1 : 0) + (U.l2 ? 1 : 0);
+    const head = nOk === 2 ? "Luật chơi mới đã có hiệu lực: BTC đang gắn chặt với chứng khoán Mỹ" : nOk === 1 ? "Luật chơi mới đang hình thành (1/2 điều kiện)" : "Luật chơi mới đã bắt đầu nhưng chưa đủ lớn để chi phối BTC (0/2 điều kiện)";
+    // biểu đồ tương quan
+    let ch = "";
+    if (R.hist && R.hist.t && R.hist.t.length > 10) { const Hh = R.hist, n = Hh.t.length, W = 1000, Ht = 140, y = (v) => (Ht / 2 - v * (Ht / 2 - 6)).toFixed(1), x = (i) => (i / (n - 1) * W).toFixed(1);
+      ch = `<svg viewBox="0 0 ${W} ${Ht}" width="100%" height="140" preserveAspectRatio="none" style="display:block;margin-top:8px"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/><line x1="0" x2="${W}" y1="${y(th.l2)}" y2="${y(th.l2)}" stroke="var(--warn)" stroke-dasharray="6 4"/><polyline points="${Hh.v.map((v, i) => `${x(i)},${y(v)}`).join(" ")}" fill="none" stroke="var(--ink)" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>
+        <div class="ctx-ends"><span>${ctxDate(Hh.t[0])}</span><span>tương quan 90 ngày BTC–Nasdaq · vạch vàng: mốc ${vnN(th.l2, 1)}</span><span>${ctxDate(Hh.t[n - 1])}</span></div>`; }
+    const SE = CTX.mw && CTX.mw.sectors;
+    const stLine = (cond, txt) => cond ? txt : "";
+    const L3 = `<table class="ctx-tbl"><thead><tr><th>Chỉ số</th><th>Hiện</th><th>Mốc</th><th>Đỉnh lịch sử</th></tr></thead><tbody>
+      <tr><td><b>Nasdaq so với đỉnh</b><div class="note" style="margin:0">mức giảm</div></td><td class="tone-${N.dd <= -20 ? "bad" : N.dd <= -10 ? "warn" : "neutral"}">${N.dd != null ? sgnP(N.dd, 1) + "%" : "–"}</td><td>−10%: điều chỉnh · −20%: thị trường giá xuống</td><td>–</td></tr>
+      <tr><td><b>VIX</b><div class="note" style="margin:0">mức sợ hãi</div></td><td class="tone-${V.v >= 30 ? "bad" : V.v >= 20 ? "warn" : "neutral"}">${V.v != null ? vnN(V.v, 1) : "–"}</td><td>trên 30: hoảng loạn</td><td>${V.p2020 != null ? `2020: ${vnN(V.p2020, 0)} · 2022: ${vnN(V.p2022, 0)}` : "–"}</td></tr>
+      <tr><td><b>Chênh lệch trái phiếu rủi ro cao</b><div class="note" style="margin:0">có khủng hoảng tín dụng không</div></td><td class="tone-${H.v >= 7 ? "bad" : H.v >= 5 ? "warn" : "neutral"}">${H.v != null ? vnN(H.v, 2) + "%" : "–"}${H.ch30 != null ? ` <span class="note" style="margin:0">(${sgnP(H.ch30, 2)} / 30 ngày)</span>` : ""}</td><td>trên 5%: căng thẳng · trên 7%: khủng hoảng</td><td>${H.p2020 != null ? `2020: ${vnN(H.p2020, 1)}% · 2022: ${vnN(H.p2022, 1)}%` : "–"}</td></tr></tbody></table>`;
+    el.innerHTML = `<h3 style="margin-top:0">${head}. Chứng khoán Mỹ: ${esc(U.state || "–")}.</h3>
+      <p class="note" style="margin:0 0 10px">Theo dõi ý "cổ phiếu Mỹ lên chuỗi, crypto sẽ chạy theo chứng khoán Mỹ". Đây là luật chơi mới, dữ liệu quá khứ không kiểm chứng được, nên trang đo từ bây giờ: khi lớp 1 và lớp 2 cùng đạt, tin chứng khoán Mỹ cần được xem nặng hơn khi nhận định BTC.</p>
+      <div class="us-grid"><div class="cy-sc"><b>Lớp 1. Cổ phiếu Mỹ trên chuỗi đã đủ lớn chưa</b><ul>${row(U.l1, "Quy mô so với thị trường crypto", `từ ${vnN(th.l1, 0)}% vốn hoá crypto`, T.share != null ? `${vnN(T.share, 2)}% (${bUsd2(T.mcap)}${T.ch30 != null ? `, ${sgnP(T.ch30, 0)}% / 30 ngày` : ""})` : "–", "mốc do hệ thống đặt; nguồn: nhóm Tokenized Stock trên CoinGecko, lịch sử tự lưu từ 12/2026")}</ul></div>
+      <div class="cy-sc"><b>Lớp 2. BTC có đang gắn với chứng khoán Mỹ không</b><ul>${row(U.l2, "Tương quan 90 ngày BTC–Nasdaq", `từ ${vnN(th.l2, 1)}, giữ từ 30 ngày`, R.now != null ? `${vnN(R.now, 2)}${R.days_above ? `, đã ${R.days_above} ngày` : ""}` : "–", R.y ? "trung bình theo năm: " + Object.entries(R.y).map(([y, v]) => `${y}: ${vnN(v, 2)}`).join(" · ") : "")}</ul>${ch}</div></div>
+      <h3>Lớp 3. Chứng khoán Mỹ đang ở trạng thái nào</h3><div class="tbl-wrap">${L3}</div>
+      <p class="note">Cách đọc: Nasdaq giảm sâu, VIX cao nhưng chênh lệch trái phiếu còn thấp là đợt bán do hoảng sợ, chứng khoán thường hồi nhanh. Chênh lệch trái phiếu tăng vọt là khủng hoảng tín dụng: các quỹ bán mọi thứ lấy tiền mặt, BTC thường bị bán mạnh; nên chờ chênh lệch bắt đầu giảm lại. ${SE && SE.items && SE.items.length ? `Khẩu vị rủi ro theo ngành: ${SE.gap > 3 ? "tiền đang chạy sang ngành phòng thủ" : SE.gap < -3 ? "tiền đang vào ngành tấn công" : "chưa nghiêng rõ"}. ` : ""}Nguồn: FRED (Nasdaq, VIX, chênh lệch trái phiếu ${H.asof ? ctxDate(H.asof) : ""}), CoinGecko.</p>
+      <p class="note"><b>Nhật ký luật chơi mới:</b> ${U.log && U.log.length ? U.log.map((e) => `${ctxDate(e.d)}: Nasdaq ${sgnP(e.ndx_dd, 0)}%, BTC ${num(e.btc)} $ → 30 ngày ${e.f30 != null ? sgnP(e.f30, 0) + "%" : "chờ"}, 90 ngày ${e.f90 != null ? sgnP(e.f90, 0) + "%" : "chờ"}`).join("; ") : "chưa có lần nào. Hệ thống chỉ ghi khi lớp 1 và lớp 2 đã đạt mà Nasdaq giảm từ 10%, rồi chấm giá BTC sau 30, 90, 180 ngày: đó là dữ liệu thật để đánh giá chiến lược \"mua khi chứng khoán Mỹ giảm sâu\"."}</p>`;
   }
   /* ---------- SoSoValue: lãi suất Fed, ETF ETH/SOL, công ty mua BTC (data/soso.json) ---------- */
   const pctR = (b) => vnN(b / 100, 2) + "%", rngR = (r) => { const [a, b] = r.split("-").map(Number); return `${vnN(a / 100, 2)}–${vnN(b / 100, 2)}%`; };

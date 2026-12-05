@@ -607,6 +607,33 @@ def run(latest: dict) -> dict:
                              + (f"\nĐang bật: {', '.join(html.escape(x) for x in on_now)}." if len(on_now) > 1 else "")))
         st["phases"] = {str(p["k"]): (latest["phases"]["asof"] if p["on"] else (old.get(str(p["k"])) or p.get("last_on") or "")) for p in PHS}
 
+    # 3b4) Chứng khoán Mỹ và crypto: luật chơi mới đạt điều kiện; Nasdaq vào vùng giảm sâu; chênh lệch trái phiếu rủi ro cao vượt mốc
+    try:
+        UC = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "context.json"), encoding="utf-8")).get("us") or {}
+    except (OSError, ValueError):
+        UC = {}
+    if UC.get("ndx") or UC.get("tok"):
+        o = st.get("us") or {}
+        N, Hy = UC.get("ndx") or {}, UC.get("hy") or {}
+        zone = lambda dd: 2 if dd is not None and dd <= -20 else 1 if dd is not None and dd <= -10 else 0  # noqa: E731
+        hz = lambda v: 2 if v is not None and v >= 7 else 1 if v is not None and v >= 5 else 0  # noqa: E731
+        cur = {"l1": bool(UC.get("l1")), "l2": bool(UC.get("l2")), "dz": zone(N.get("dd")), "hz": hz(Hy.get("v"))}
+        if o:
+            L_ = []
+            if cur["l1"] and not o.get("l1"):
+                L_.append(f"• Cổ phiếu Mỹ trên chuỗi đã vượt {vn(UC['th']['l1'])}% vốn hoá crypto ({vn((UC.get('tok') or {}).get('share'), 2)}%).")
+            if cur["l2"] and not o.get("l2"):
+                L_.append(f"• BTC đã gắn chặt với Nasdaq: tương quan 90 ngày {vn((UC.get('corr') or {}).get('now'), 2)}, giữ từ 30 ngày.")
+            if cur["dz"] > o.get("dz", 0):
+                L_.append(f"• Nasdaq {vn(N['dd'], 1, True)}% từ đỉnh: {'thị trường giá xuống' if cur['dz'] == 2 else 'điều chỉnh'}.")
+            if cur["hz"] > o.get("hz", 0):
+                L_.append(f"• Chênh lệch trái phiếu rủi ro cao {vn(Hy['v'], 2)}%: {'khủng hoảng tín dụng' if cur['hz'] == 2 else 'căng thẳng tín dụng'}; BTC thường bị bán mạnh trong giai đoạn này.")
+            elif cur["hz"] < o.get("hz", 0):
+                L_.append(f"• Chênh lệch trái phiếu rủi ro cao giảm về {vn(Hy['v'], 2)}%: căng thẳng tín dụng dịu đi.")
+            if L_:
+                msgs.append(("ctx:us", "🇺🇸 <b>Chứng khoán Mỹ và crypto</b>\n" + "\n".join(L_) + (f"\nTrạng thái: {html.escape(UC.get('state') or '')}." if UC.get("state") else "")))
+        st["us"] = cur
+
     # 3c) sự kiện crypto / luật lệ nhập tay (data/events_manual.json): nhắc trước 3 ngày, mỗi sự kiện một lần
     for e in manual_events():
         dd = (datetime.strptime(e["date"], "%Y-%m-%d").date() - vnow.date()).days
