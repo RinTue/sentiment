@@ -516,7 +516,8 @@ def run() -> dict:
            "hist": hist, "phase_hist": phist, "runtime_sec": round(time.time() - t0, 1)}
 
     import levels
-    for k, fn in (("levels", lambda: levels.cost_levels(X, px)), ("hash", lambda: levels.hash_ribbons(px)),
+    import usmkt
+    for k, fn in (("levels", lambda: levels.cost_levels(X, px)), ("hash", lambda: levels.hash_ribbons(px)), ("us", lambda: usmkt.run(px)),
                   ("track", lambda: levels.track(out, px, P, LOG, bucket))):
         try:
             out[k] = fn()
