@@ -721,6 +721,15 @@ section.panel.folded > h2 { margin-bottom: 0; }
 .cy-kpis > div { background: var(--panel-2); border: 1px solid var(--line); padding: 12px 14px; }
 .cy-kpis small { display: block; font-size: .78rem; color: var(--ink-3); } .cy-kpis b { display: block; font: 700 1.6rem/1.2 var(--cond); margin: 4px 0 2px; } .cy-kpis span { font-size: .8rem; color: var(--ink-2); }
 .cy-chk { font-size: .88rem; color: var(--ink-2); margin: 12px 0; }
+.cy-signs { font-size: .88rem; background: var(--panel-2); padding: 10px 14px; margin: 0 0 14px; border-left: 3px solid var(--ink-3); }
+.cy-signs ul { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 4px; } .cy-signs li small { color: var(--ink-3); margin-left: 4px; } .cy-signs li.ok { font-weight: 600; }
+.cy-scen { margin: 0 0 16px; } .cy-scen h3 { margin: 0 0 4px; }
+.cy-scg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.cy-sc { border: 1px solid var(--line); padding: 10px 12px; display: grid; gap: 6px; align-content: start; font-size: .86rem; }
+.cy-sch { display: flex; justify-content: space-between; gap: 8px; align-items: start; } .cy-sc > small { color: var(--ink-3); font-size: .78rem; line-height: 1.4; }
+.cy-sc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .cy-sc li.ok { font-weight: 600; }
+@media (max-width: 760px) { .cy-scg { grid-template-columns: minmax(0, 1fr); } }
+.cy-signs > small { color: var(--ink-3); font-size: .78rem; }
 .cy-tgs { display: flex; gap: 8px; flex-wrap: wrap; }
 .cy-more { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 10px; } .cy-more > summary { cursor: pointer; font: 600 1.05rem var(--cond); color: var(--ink); }
 @media (max-width: 900px) { .cy-head { grid-template-columns: 1fr; } .cy-kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } .cy-title { font-size: 1.9rem; } }
@@ -2560,10 +2569,22 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       for (const h of fut) { const bot = peak + Math.round(bear), acc = h.i - bot, boom = Math.round(acc * (1 - rr) / rr); out.push({ bot, h: h.i, peak: h.i + boom, acc, boom }); peak = h.i + boom; }
       return out;
     };
-    const mid = chain(bAvg, r), combos = [chain(bLo, rLo), chain(bLo, rHi), chain(bHi, rLo), chain(bHi, rHi)];
+    let mid = chain(bAvg, r), combos = [chain(bLo, rLo), chain(bLo, rHi), chain(bHi, rLo), chain(bHi, rHi)];
     // khoảng sai số: sớm nhất / muộn nhất của từng mốc trên mọi tổ hợp giả định (pha giảm ngắn/dài × tỷ lệ thấp/cao)
     const pick = (fn) => mid.map((_, k) => ({ bot: fn(...combos.map((c) => c[k].bot)), peak: fn(...combos.map((c) => c[k].peak)) }));
-    const early = pick(Math.min), late = pick(Math.max);
+    let early = pick(Math.min), late = pick(Math.max);
+    // Đã qua mốc "đỉnh + thời gian giảm trung bình" mà đáy chưa xác nhận: neo đáy theo halving kế tiếp
+    // (đáy → halving dài ${min}–${max} ngày ở các chu kỳ trước), vì halving là mốc cố định còn thời gian giảm thì đã vượt mọi lần trước.
+    let reanch = null;
+    if (fut[0] && today > mid[0].bot) {
+      const accs = cyc.map((c) => c.acc), aMin = Math.min(...accs), aMax = Math.max(...accs), aMean = Math.round(mean(accs));
+      reanch = { hLo: fut[0].i - aMax, hHi: fut[0].i - aMin, hMid: fut[0].i - aMean, aMin, aMax, oldBot: mid[0].bot, over: today - cur.p };
+      const b0 = (x) => Math.max(x, today + 1);
+      const chainB = (bot0, bear, rr) => { const out = []; let bot = bot0; for (const h of fut) { const acc = h.i - bot, boom = Math.round(acc * (1 - rr) / rr); out.push({ bot, h: h.i, peak: h.i + boom, acc, boom }); bot = h.i + boom + Math.round(bear); } return out; };
+      mid = chainB(b0(reanch.hMid), bAvg, r);
+      combos = [chainB(b0(reanch.hLo), bLo, rLo), chainB(b0(reanch.hLo), bHi, rHi), chainB(b0(reanch.hHi), bLo, rLo), chainB(b0(reanch.hHi), bHi, rHi)];
+      early = pick(Math.min); late = pick(Math.max);
+    }
     // Kiểm tra ngược: đứng ở đỉnh chu kỳ trước, chỉ dùng các chu kỳ cũ hơn, cách này đoán đáy và đỉnh chu kỳ hiện tại sai bao nhiêu
     let back = null;
     if (cyc.length >= 3) {
@@ -2609,8 +2630,42 @@ if (typeof module !== "undefined") module.exports = ENGINE;
       C.peak = C.bot * nextGain(decM); C.peakLo = Math.min(lo, lowPx) * nextGain(decLo); C.peakHi = Math.min(hi, lowPx) * nextGain(decHi);
       C.bot2 = C.peak * (1 + Math.max(-0.95, ddTr + (ddTr - ddLast)));
     }
-    return { C, wr, wNow, P, N, today, t0, di, ds, H, cyc, cur, r, rLo, rHi, ratios, bears, bAvg, bLo, bHi, mid, early, late, fut, back, pHi, pLo,
+    return { reanch, C, wr, wNow, P, N, today, t0, di, ds, H, cyc, cur, r, rLo, rHi, ratios, bears, bAvg, bLo, bHi, mid, early, late, fut, back, pHi, pLo,
       dec, decM, dds, ddLast, ddTr, A, B, aDone, lowPx, pback };
+  }
+  function cyBottomSigns(px) {
+    const C = CTX.C; if (!C || !C.levels) return "";
+    const Lv = C.levels.items || {}, Hh = C.hash || {}, P = C.phase || {};
+    const it = [
+      [Lv.realized && px < Lv.realized.v, `Giá xuống dưới giá vốn toàn thị trường (${Lv.realized ? kUsd(Lv.realized.v) : "–"})`, "đã xảy ra ở các đáy 2015, 2018, 2022"],
+      [Hh.m30 != null && !Hh.cap, "Thợ đào hết đầu hàng (Hash Ribbons phục hồi)", Hh.cap ? `đang đầu hàng từ ${Hh.since ? ctxDate(Hh.since) : "–"}` : "đã phục hồi"],
+      [P.key === "apa", "Tâm lý sang pha Chán nản (tích luỹ theo Dow)", `hiện đang ${P.name || "–"}`],
+      [Lv.sth && px > Lv.sth.v && Lv.realized && px > Lv.realized.v, `Giá lấy lại giá vốn người mua 155 ngày (${Lv.sth ? kUsd(Lv.sth.v) : "–"})`, "người mua gần đây chuyển từ lỗ sang lãi"]];
+    return `<div class="cy-signs"><b>Dấu hiệu đáy đã có: ${it.filter((x) => x[0]).length}/4</b><ul>${it.map((x) => `<li class="${x[0] ? "ok" : ""}">${x[0] ? "✅" : "▫"} ${x[1]} <small>${x[2]}</small></li>`).join("")}</ul>
+      <small>Các dấu hiệu từng xuất hiện quanh đáy chu kỳ trước, tính lại mỗi ngày. Đáy chỉ xác nhận được khi nhìn lại; danh sách này không đoán ngày hay giá đáy.</small></div>`;
+  }
+  function cyScen(px) {
+    const C = CTX.C, SO = CTX.soso || {}, PH = CTX.ph; if (!C || !C.levels) return "";
+    const Lv = C.levels.items || {}, Hh = C.hash || {}, P = C.phase || {}, F = SO.fed && SO.fed.meetings && SO.fed.meetings[0];
+    const nSign = [Lv.realized && px < Lv.realized.v, Hh.m30 != null && !Hh.cap, P.key === "apa", Lv.sth && px > Lv.sth.v].filter(Boolean).length;
+    const phDays = P.since ? Math.round((Date.now() - Date.parse(P.since)) / 864e5) : 0;
+    let bbN = 0; if (PH && PH.hist) { let prev = "0"; PH.hist.t.forEach((t, i) => { const o = PH.hist.on[i][4] || "0"; if (t >= "2025-10-06" && o === "1" && prev === "0") bbN++; prev = o; }); }
+    const S = [
+      ["A", "Chu kỳ 4 năm vẫn đúng, chỉ trễ vài tháng", "Pha giảm 2014–15 dài 406 ngày, hơn các lần khác khoảng 1 tháng.", [
+        [nSign >= 3, `Dấu hiệu đáy từ 3/4 trở lên (hiện ${nSign}/4)`],
+        [Hh.m30 != null && !Hh.cap, `Thợ đào hết đầu hàng (${Hh.cap ? "đang đầu hàng" : "đã phục hồi"})`],
+        [P.key === "apa", `Tâm lý sang pha Chán nản (hiện ${esc(P.name || "–")})`]]],
+      ["B", "Đáy hai lần, kéo dài sang 2027", "2022: cực sợ tháng 6, đáy thật tháng 11 thấp hơn 18%. 2015 cũng kiểm tra lại đáy sau vài tháng.", [
+        [Lv.realized && px < Lv.realized.v, `Giá dưới giá vốn toàn thị trường (${Lv.realized ? kUsd(Lv.realized.v) : "–"})`],
+        [(P.key === "pan" || P.key === "apa") && phDays >= 90, `Hoảng loạn hoặc Chán nản kéo dài từ 90 ngày (hiện ${phDays} ngày)`],
+        [bbN >= 3, `Bloodbath bật lại nhiều lần từ đỉnh (${bbN} lần)`]]],
+      ["C", "BTC chạy theo lãi suất và thanh khoản, không còn theo halving", "Đáy 12/2018 trùng lần tăng lãi suất cuối của Fed, đáy 11/2022 trùng lúc thị trường tin Fed chậm lại; đáy 2015 thì không (lãi suất bằng 0).", [
+        [F && F.hike != null && F.hike < 30, `Thị trường thôi đặt cược Fed tăng lãi suất (cuộc họp tới: ${F && F.hike != null ? vnN(F.hike, 0) + "% tăng" : "–"})`],
+        [C.usd && C.usd.c3m < 0, `Đô la yếu đi (3 tháng: ${C.usd ? (C.usd.c3m > 0 ? "+" : "") + vnN(C.usd.c3m, 1) + "%" : "–"})`],
+        [C.scores && C.scores.macro.score > 40, `Điểm vĩ mô vượt 40 (hiện ${C.scores ? C.scores.macro.score : "–"})`]]]];
+    return `<div class="cy-scen"><h3>Kịch bản nào đang đúng</h3><p class="note" style="margin:0 0 8px">Cả hai cách dự phóng theo thời gian đã trượt ở chu kỳ này. Thay vì chọn trước, trang theo dõi các dấu hiệu đo được của từng kịch bản; kịch bản nào đạt nhiều dấu hiệu hơn theo thời gian thì đang đúng hơn.</p>
+      <div class="cy-scg">${S.map(([k, name, why, it]) => { const n = it.filter((x) => x[0]).length; return `<div class="cy-sc"><div class="cy-sch"><b>${k}. ${name}</b><span class="ovg-tag ${n >= 2 ? "ovg-warn" : "ovg-mid"}">${n}/${it.length}</span></div><small>${why}</small><ul>${it.map((x) => `<li class="${x[0] ? "ok" : ""}">${x[0] ? "✅" : "▫"} ${x[1]}</li>`).join("")}</ul></div>`; }).join("")}</div>
+      <p class="note">Ba kịch bản có thể đúng một phần cùng lúc (ví dụ B và C). Mới có 4 chu kỳ để so, nên đây là cách theo dõi, không phải dự báo.</p></div>`;
   }
   function renderCycle() {
     const box = $("cy-box"); if (!box) return;
@@ -2620,8 +2675,9 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     const hNow = today - cur.h, pb = M.mid[0], lowI = cur.low, sincePeak = today - cur.p;
     const err = Math.round((M.late[0].bot - M.early[0].bot) / 2);
     // Kiểm tra dự phóng
-    let chk;
-    if (today < pb.bot) chk = `Còn <b>${Math.round(pb.bot - today)} ngày</b> tới mốc đáy dự phóng (${d(pb.bot)}, khoảng ${d(M.early[0].bot)} – ${d(M.late[0].bot)}). Giá thấp nhất từ đỉnh tới nay: <b>${kUsd(M.lowPx)}</b> ngày ${d(lowI)}.`;
+    let chk; const RA = M.reanch;
+    if (RA) chk = `Pha giảm đã kéo dài <b>${RA.over} ngày</b>, vượt cả lần dài nhất trước đây (${M.bHi} ngày). Mốc cũ "đỉnh + ${Math.round(M.bAvg)} ngày" (${d(RA.oldBot)}) không còn dùng được, nên đáy chuyển sang <b>neo theo halving</b>: ở ${M.cyc.length} chu kỳ trước, đáy cách halving kế tiếp ${RA.aMin}–${RA.aMax} ngày. Với halving khoảng ${d(M.fut[0].i)}, cửa sổ đáy là <b>${d(RA.hLo)} – ${d(RA.hHi)}</b>${today <= RA.hHi ? ", hiện đang nằm trong cửa sổ này" : ", hiện đã qua cửa sổ này: nhịp chu kỳ cũ đang lệch hẳn"}. Giá thấp nhất từ đỉnh tới nay: <b>${kUsd(M.lowPx)}</b> ngày ${d(lowI)}.`;
+    else if (today < pb.bot) chk = `Còn <b>${Math.round(pb.bot - today)} ngày</b> tới mốc đáy dự phóng (${d(pb.bot)}, khoảng ${d(M.early[0].bot)} – ${d(M.late[0].bot)}). Giá thấp nhất từ đỉnh tới nay: <b>${kUsd(M.lowPx)}</b> ngày ${d(lowI)}.`;
     else {
       const gap = Math.round(pb.bot - lowI), past = Math.round(today - pb.bot);
       chk = `Đã qua mốc đáy dự phóng (${d(pb.bot)}) <b>${past} ngày</b>. Giá thấp nhất từ đỉnh vẫn là <b>${kUsd(M.lowPx)}</b> ngày ${d(lowI)} (đỉnh + ${lowI - cur.p} ngày)` +
@@ -2629,18 +2685,18 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     }
     const nb = M.cyc.filter((c) => c.bear != null), ratio = num(M.r * 100, 0) + " / " + num(100 - M.r * 100, 0);
     const inBear = today > cur.p, prog = Math.min(1.25, sincePeak / M.bAvg);
-    const stage = !inBear ? ["Bùng nổ", "Giá đang trong pha tăng sau halving"] : today < M.early[0].bot ? ["Giảm giá", `Còn ${Math.round(M.early[0].bot - today)} ngày tới vùng đáy dự phóng`] : today <= M.late[0].bot ? ["Vùng đáy dự phóng", `Đáy dự phóng ${d(pb.bot)}, ±${err} ngày`] : ["Qua vùng đáy dự phóng", `Đáy chưa xác nhận; thấp nhất ${kUsd(M.lowPx)} ngày ${d(lowI)}`];
+    const stage = !inBear ? ["Bùng nổ", "Giá đang trong pha tăng sau halving"] : M.reanch ? (today <= M.reanch.hHi ? ["Cửa sổ đáy theo halving", `${d(M.reanch.hLo)} – ${d(M.reanch.hHi)}; đáy chưa xác nhận`] : ["Qua cửa sổ đáy", "Nhịp chu kỳ cũ đang lệch; đáy chưa xác nhận"]) : today < M.early[0].bot ? ["Giảm giá", `Còn ${Math.round(M.early[0].bot - today)} ngày tới vùng đáy dự phóng`] : today <= M.late[0].bot ? ["Vùng đáy dự phóng", `Đáy dự phóng ${d(pb.bot)}, ±${err} ngày`] : ["Qua vùng đáy dự phóng", `Đáy chưa xác nhận; thấp nhất ${kUsd(M.lowPx)} ngày ${d(lowI)}`];
     const nh = M.fut[0], hLeft = nh ? Math.round(nh.i - today) : null;
     const v = `<div class="cy-head"><div><h3 class="cy-title">Chu kỳ Bitcoin <span>${ratio}</span></h3>
         <p class="cy-lead">Mỗi chu kỳ có 3 pha: <b class="c-acc">Tích luỹ</b> (đáy → halving), <b class="c-boom">Bùng nổ</b> (halving → đỉnh) và <b class="c-bear">Giảm giá</b> (đỉnh → đáy mới). Hai pha đầu dài gần bằng nhau (trung bình ${ratio}), và halving là mốc cố định để đo.</p></div>
-      <div class="cy-now ${inBear ? "bear" : "boom"}"><b>Pha hiện tại · ${inBear ? "Giảm giá" : "Bùng nổ"}</b><div class="cy-prog"><i style="width:${Math.min(100, prog * 100)}%"></i></div><span>${inBear ? `${sincePeak} / ~${Math.round(M.bAvg)} ngày của một pha giảm giá trung bình` : `Halving + ${hNow} ngày`}</span></div></div>
+      <div class="cy-now ${inBear ? "bear" : "boom"}"><b>Pha hiện tại · ${inBear ? "Giảm giá" : "Bùng nổ"}</b><div class="cy-prog"><i style="width:${Math.min(100, prog * 100)}%"></i></div><span>${inBear ? (M.reanch ? `${sincePeak} ngày, dài hơn mọi pha giảm trước (tối đa ${M.bHi} ngày)` : `${sincePeak} / ~${Math.round(M.bAvg)} ngày của một pha giảm giá trung bình`) : `Halving + ${hNow} ngày`}</span></div></div>
       <div class="cy-kpis">
         <div><small>Giai đoạn</small><b>${stage[0]}</b><span>${stage[1]}</span></div>
         <div><small>Từ đỉnh ${my(cur.p)}</small><b>${sincePeak} ngày</b><span>Hai lần trước: ${nb.map((c) => c.bear).join(" và ")} ngày</span></div>
         <div><small>Giá so với đỉnh</small><b>${pct((P[today] / M.pHi(cur.p) - 1) * 100, 0)}</b><span>${kUsd(P[today])} · hai lần trước giảm ${nb.map((c) => num(-c.dd * 100, 0) + "%").join(" và ")}</span></div>
         <div><small>Halving ${nh ? ds(nh.i).slice(0, 4) : ""}</small><b>${hLeft != null ? `còn ${hLeft} ngày` : "–"}</b><span>Khoảng ${nh ? my(nh.i) : "–"} · ước tính 10 phút/khối</span></div>
       </div>
-      <p class="cy-chk"><b>Kiểm tra dự phóng:</b> ${chk}</p>`;
+      <p class="cy-chk"><b>Kiểm tra dự phóng:</b> ${chk}</p>${inBear ? cyBottomSigns(P[today]) + (M.reanch ? cyScen(P[today]) : "") : ""}`;
     const tog = `<div class="hlm-ctl etf-rg cy-tog"><button type="button" data-k="sch" class="${CY.mode === "sch" ? "on" : ""}">Sơ đồ thời gian</button><button type="button" data-k="log" class="${CY.mode === "log" ? "on" : ""}">Giá thật · log</button></div><div class="hlm-ctl etf-rg cy-tog"><button type="button" data-k="alt" class="${CY.alt ? "" : "on"}">Đỉnh ${d(cyModel(CY.J, false).cur.p)}</button><button type="button" data-k="alt2" class="${CY.alt ? "on" : ""}">Đỉnh ${d(cyModel(CY.J, true).cur.p)}</button><button type="button" data-k="proj" class="${CY.proj ? "on" : ""}">${CY.proj ? "Ẩn dự phóng" : "Hiện dự phóng"}</button></div>`;
     const card2 = `<div class="hlm-card"><div class="hlm-head etf-head"><b>Toàn cảnh ${M.cyc.length + (CY.proj ? M.mid.length : 0)} chu kỳ</b><div class="cy-tgs">${tog}</div></div>
       <div class="etf-sub">${CY.mode === "sch" ? `Sơ đồ thời gian: mỗi chu kỳ vẽ cùng chiều cao từ đáy lên đỉnh để thấy nhịp 4 năm; hình dạng bên trong vẫn theo giá thật. Đường đứt: dự phóng thời gian (độ cao chỉ minh hoạ, không phải giá). Bấm "Giá thật · log" để xem giá và 3 kịch bản giá.` : `Giá đóng cửa theo ngày, thang log; đáy và đỉnh theo giá thấp/cao nhất trong ngày (${esc(CY.J.hl_src || "giá đóng cửa")}). Xanh: tích luỹ (đáy → halving) · cam: bùng nổ (halving → đỉnh) · đỏ: giảm giá (đỉnh → đáy). Đường đứt: các kịch bản dự phóng, nối thẳng giữa các mốc (không phải đường giá dự báo); vạch chấm là mốc thời gian, vùng mờ là khoảng sai số.`}</div>
@@ -2664,7 +2720,8 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     const m0 = M.mid[0], m1 = M.mid[1];
     const steps = `<ol class="cy-steps">
       <li><b>Ngày halving</b>: halving gần nhất + 210.000 khối × 10 phút (khoảng 1.458 ngày). Lần tới khoảng ${M.fut[0] ? d(M.fut[0].i) : "–"}${M.fut[1] ? `, lần sau khoảng ${my(M.fut[1].i)}` : ""}. Đây là phần chắc nhất, sai vài tuần.</li>
-      <li><b>Đáy = đỉnh + ${Math.round(M.bAvg)} ngày</b>: trung bình các pha giảm đã kết thúc (${M.bears.join(" và ")} ngày). Đỉnh ${d(cur.p)} → đáy dự phóng <b>${d(m0.bot)}</b>, khoảng ${d(M.early[0].bot)} – ${d(M.late[0].bot)} (±${err} ngày). Chỉ có ${M.bears.length} mẫu.</li>
+      ${M.reanch ? `<li><b>Đáy = halving − ${M.reanch.aMin}…${M.reanch.aMax} ngày</b> (neo theo halving vì pha giảm đã dài hơn mọi lần trước): cửa sổ ${d(M.reanch.hLo)} – ${d(M.reanch.hHi)}, giữa cửa sổ ${d(M.reanch.hMid)}. Cách cũ "đỉnh + ${Math.round(M.bAvg)} ngày" cho ${d(M.reanch.oldBot)} và đã sai.</li>` : ""}
+      <li${M.reanch ? ' style="opacity:.6"' : ""}><b>${M.reanch ? "(Cách cũ) " : ""}Đáy = đỉnh + ${Math.round(M.bAvg)} ngày</b>: trung bình các pha giảm đã kết thúc (${M.bears.join(" và ")} ngày). Đỉnh ${d(cur.p)} → đáy dự phóng <b>${d(m0.bot)}</b>, khoảng ${d(M.early[0].bot)} – ${d(M.late[0].bot)} (±${err} ngày). Chỉ có ${M.bears.length} mẫu.</li>
       <li><b>Tích luỹ = từ đáy dự phóng tới halving</b>: ${Math.round(m0.acc)} ngày.</li>
       <li><b>Bùng nổ = tích luỹ × ${num(100 - M.r * 100, 1)}/${num(M.r * 100, 1)}</b> (tỷ lệ trung bình ${M.cyc.length} chu kỳ): ${Math.round(m0.boom)} ngày → đỉnh dự phóng <b>${my(m0.peak)}</b> (khoảng ${my(M.early[0].peak)} – ${my(M.late[0].peak)}).</li>
       ${m1 ? `<li><b>Lặp lại</b>: đáy ${my(m1.bot)}, tích luỹ ${Math.round(m1.acc)} ngày, bùng nổ ${Math.round(m1.boom)} ngày → đỉnh ${my(m1.peak)} (khoảng ${my(M.early[1].peak)} – ${my(M.late[1].peak)}).</li>` : ""}
@@ -2716,7 +2773,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     if (CY.proj && M.mid.length) {
       let bI = Math.max(M.mid[0].bot, today + 20), bY = Math.min(yNow, base[kc] + avgB);
       pr.push([ts(today), yNow], [ts(bI), bY], [ts(bI), null]);
-      pts.push({ coord: [ts(bI), bY], name: narrow ? "ĐÁY?" : (M.mid[0].bot > today ? `ĐÁY ~${my(bI)}\ndự phóng ±${Math.round((M.late[0].bot - M.early[0].bot) / 2)} ngày` : "ĐÁY: chưa xác nhận"), symbolSize: 10, itemStyle: { color: PL.bg, borderColor: CYC.acc, borderWidth: 2, borderType: "dashed" }, label: { position: "bottom", distance: 14, color: CYC.acc } });
+      pts.push({ coord: [ts(bI), bY], name: narrow ? "ĐÁY?" : (M.reanch ? (today > M.reanch.hHi ? `ĐÁY: chưa xác nhận\nđã qua cửa sổ theo halving (${my(M.reanch.hLo)}–${my(M.reanch.hHi)})` : `ĐÁY: chưa xác nhận\ncửa sổ theo halving đến ${my(M.reanch.hHi)}`) : M.mid[0].bot > today ? `ĐÁY ~${my(bI)}\ndự phóng ±${Math.round((M.late[0].bot - M.early[0].bot) / 2)} ngày` : "ĐÁY: chưa xác nhận"), symbolSize: 10, itemStyle: { color: PL.bg, borderColor: CYC.acc, borderWidth: 2, borderType: "dashed" }, label: { position: "bottom", distance: 14, color: CYC.acc } });
       M.mid.forEach((m, k) => {
         const pkY = bY + 1, hY = bY + (m.h - bI) / (m.peak - bI) * 0.45;
         pa.push([ts(bI), bY], [ts(m.h), hY], [ts(m.h), null]); pb.push([ts(m.h), hY], [ts(m.peak), pkY], [ts(m.peak), null]);
@@ -3454,6 +3511,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
     try { const r = await fetch("data/phases.json?t=" + Date.now(), { cache: "no-store" }); CTX.ph = r.ok ? await r.json() : null; } catch (e) { CTX.ph = null; }
     try { phRender(); } catch (e) { console.error(e); }
     for (const f of [mwRender, calRender, bigRender, fedRender, altRender, treasRender, ctxEvLine, tickerRender, ovFill, moodRender, hashRender]) { try { f(); } catch (e) { console.error(e); } }
+    try { if (CY.J) renderCycle(); } catch (e) { console.error(e); }
   }
   /* ---------- Đô la Mỹ và BTC: nhóm hiện tại + bảng kiểm chứng từ 2015 (context.json → usd) ---------- */
   function usdRender() {
@@ -3952,7 +4010,7 @@ if (typeof module !== "undefined") module.exports = ENGINE;
   $("next-ev").style.cursor = "pointer";
   $("next-ev").addEventListener("click", () => showTab("macro", true));
   document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest('a[href^="#g-"]'); if (!a) return; e.preventDefault(); showTab(a.getAttribute("href").slice(1), false); });
-  showTab(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : store.get("tamly-tab", "overview"), false);
+  { const h0 = location.hash.slice(1); showTab(TABS.includes(h0) || ["money", "macro", "cycle"].includes(h0) || /^g-/.test(h0) ? h0 : store.get("tamly-tab", "overview"), false); }
   ctxLoad();
 
   function renderVerdict(ci) {
