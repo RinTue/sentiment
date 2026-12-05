@@ -103,15 +103,16 @@ def run(px: pd.Series) -> dict:
         out["errs"]["ndx"] = str(ex)[:150]
     try:
         vix = _fred("VIXCLS", "2010-01-01")
+        pk = lambda y: round(float(vix[y].max()), 1) if len(vix[y]) else None  # noqa: E731
         out["vix"] = {"v": round(float(vix.iloc[-1]), 1), "asof": str(vix.index[-1].date()), "pct1y": round(float((vix[-252:] < vix.iloc[-1]).mean() * 100)),
-                      "p2020": round(float(vix["2020"].max()), 1), "p2022": round(float(vix["2022"].max()), 1)}
+                      "p2020": pk("2020"), "p2022": pk("2022")}
     except Exception as ex:  # noqa: BLE001
         out["errs"]["vix"] = str(ex)[:150]
     try:
         hy = _fred("BAMLH0A0HYM2", "2010-01-01")
         ago = hy[hy.index <= hy.index[-1] - pd.Timedelta(days=30)]
         out["hy"] = {"v": round(float(hy.iloc[-1]), 2), "asof": str(hy.index[-1].date()), "ch30": round(float(hy.iloc[-1] - ago.iloc[-1]), 2) if len(ago) else None,
-                     "p2020": round(float(hy["2020"].max()), 2), "p2022": round(float(hy["2022"].max()), 2), "min5y": round(float(hy[-1260:].min()), 2)}
+                     "max": round(float(hy.max()), 2), "max_d": str(hy.idxmax().date()), "min": round(float(hy.min()), 2), "since": str(hy.index[0].date())}
     except Exception as ex:  # noqa: BLE001
         out["errs"]["hy"] = str(ex)[:150]
     # trạng thái từng lớp
