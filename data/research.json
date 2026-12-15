@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T09:07:51Z",
+ "updated": "2026-12-15T10:08:12Z",
  "test_from": "2019-01-01",
  "split": "2023-01-01",
  "groups_name": {
@@ -1004,6 +1004,39 @@
    "short": false
   },
   {
+   "key": "dvol",
+   "group": "micro",
+   "name": "Độ biến động kỳ vọng DVOL",
+   "from": "2021-04-02",
+   "now": 66.18,
+   "rho30_tr": 0.166,
+   "rho30_te": 0.12,
+   "wf30": {
+    "n": 1475,
+    "from": "2022-11-01",
+    "acc": 49.7,
+    "base": 42.7,
+    "edge": 7.0,
+    "skill": -3.4,
+    "acc_strong": 41.5,
+    "share_strong": 23
+   },
+   "rho90_tr": 0.263,
+   "rho90_te": 0.143,
+   "wf90": {
+    "n": 1354,
+    "from": "2023-01-01",
+    "acc": 51.6,
+    "base": 40.9,
+    "edge": 10.6,
+    "skill": -14.5,
+    "acc_strong": 42.7,
+    "share_strong": 58
+   },
+   "pass": false,
+   "short": false
+  },
+  {
    "key": "exbal",
    "group": "chain",
    "name": "BTC trên sàn (thay đổi 30 ngày)",
@@ -1382,27 +1415,28 @@
     "liq7",
     "spotnet",
     "spotperp",
-    "cvdgap"
+    "cvdgap",
+    "dvol"
    ],
    "wf30": {
     "n": 683,
     "from": "2025-01-01",
-    "acc": 48.5,
+    "acc": 45.2,
     "base": 48.0,
-    "edge": 0.4,
-    "skill": -6.7,
-    "acc_strong": 50.6,
-    "share_strong": 65
+    "edge": -2.8,
+    "skill": -12.2,
+    "acc_strong": 48.0,
+    "share_strong": 70
    },
    "wf90": {
     "n": 564,
     "from": "2025-03-01",
-    "acc": 44.1,
+    "acc": 38.5,
     "base": 44.5,
-    "edge": -0.4,
-    "skill": -13.5,
-    "acc_strong": 44.4,
-    "share_strong": 71
+    "edge": -6.0,
+    "skill": -34.2,
+    "acc_strong": 39.7,
+    "share_strong": 81
    }
   },
   "chain": {
@@ -1529,8 +1563,7 @@
   "base90": 57.4
  },
  "errors": {
-  "dvol": "503 Server Error: Service Unavailable for url: https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC&start_timestamp=1719565627491&end_ti",
   "coinmetrics_whales": "403 Client Error: Forbidden for url: https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=AdrBalNtv1KCnt&frequency=1d&start_time="
  },
- "runtime_sec": 74
+ "runtime_sec": 100
 }
