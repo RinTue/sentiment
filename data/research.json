@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T06:07:46Z",
+ "updated": "2026-12-18T07:07:31Z",
  "test_from": "2019-01-01",
  "split": "2023-01-01",
  "groups_name": {
@@ -773,237 +773,6 @@
    "short": false
   },
   {
-   "key": "funding",
-   "group": "micro",
-   "name": "Funding (7 ngày)",
-   "from": "2022-11-15",
-   "now": 1e-05,
-   "rho30_tr": null,
-   "rho30_te": -0.003,
-   "wf30": {
-    "n": 870,
-    "from": "2024-07-01",
-    "acc": 52.5,
-    "base": 52.5,
-    "edge": 0.0,
-    "skill": -0.8,
-    "acc_strong": 51.2,
-    "share_strong": 82
-   },
-   "rho90_tr": null,
-   "rho90_te": 0.003,
-   "wf90": {
-    "n": 748,
-    "from": "2024-09-01",
-    "acc": 47.7,
-    "base": 47.7,
-    "edge": 0.0,
-    "skill": -3.9,
-    "acc_strong": 47.7,
-    "share_strong": 100
-   },
-   "pass": false,
-   "short": true
-  },
-  {
-   "key": "oi",
-   "group": "micro",
-   "name": "Open interest so với giá (mức đòn bẩy)",
-   "from": "2023-05-27",
-   "now": 0.15548,
-   "rho30_tr": null,
-   "rho30_te": -0.141,
-   "wf30": {
-    "n": 686,
-    "from": "2025-01-01",
-    "acc": 46.1,
-    "base": 47.8,
-    "edge": -1.7,
-    "skill": 1.7,
-    "acc_strong": 50.0,
-    "share_strong": 37
-   },
-   "rho90_tr": null,
-   "rho90_te": -0.262,
-   "wf90": {
-    "n": 567,
-    "from": "2025-03-01",
-    "acc": 42.0,
-    "base": 44.3,
-    "edge": -2.3,
-    "skill": 6.4,
-    "acc_strong": 47.1,
-    "share_strong": 67
-   },
-   "pass": false,
-   "short": true
-  },
-  {
-   "key": "oi30",
-   "group": "micro",
-   "name": "Open interest thay đổi 30 ngày",
-   "from": "2022-12-09",
-   "now": 0.10943,
-   "rho30_tr": null,
-   "rho30_te": 0.031,
-   "wf30": {
-    "n": 870,
-    "from": "2024-07-01",
-    "acc": 51.6,
-    "base": 52.5,
-    "edge": -0.9,
-    "skill": -2.8,
-    "acc_strong": 49.3,
-    "share_strong": 53
-   },
-   "rho90_tr": null,
-   "rho90_te": -0.112,
-   "wf90": {
-    "n": 748,
-    "from": "2024-09-01",
-    "acc": 47.5,
-    "base": 47.7,
-    "edge": -0.3,
-    "skill": -0.0,
-    "acc_strong": 48.0,
-    "share_strong": 85
-   },
-   "pass": false,
-   "short": true
-  },
-  {
-   "key": "liq7",
-   "group": "micro",
-   "name": "Thanh lý 7 ngày: short so với long",
-   "from": "2022-11-06",
-   "now": -0.58667,
-   "rho30_tr": null,
-   "rho30_te": 0.133,
-   "wf30": {
-    "n": 900,
-    "from": "2024-06-01",
-    "acc": 53.2,
-    "base": 52.1,
-    "edge": 1.1,
-    "skill": 0.9,
-    "acc_strong": 49.9,
-    "share_strong": 57
-   },
-   "rho90_tr": null,
-   "rho90_te": 0.083,
-   "wf90": {
-    "n": 779,
-    "from": "2024-08-01",
-    "acc": 49.0,
-    "base": 49.8,
-    "edge": -0.8,
-    "skill": -2.8,
-    "acc_strong": 48.1,
-    "share_strong": 92
-   },
-   "pass": false,
-   "short": true
-  },
-  {
-   "key": "spotnet",
-   "group": "micro",
-   "name": "Lực mua spot ròng (30 ngày, so với khối lượng)",
-   "from": "2019-07-01",
-   "now": -0.00989,
-   "rho30_tr": 0.201,
-   "rho30_te": 0.199,
-   "wf30": {
-    "n": 2116,
-    "from": "2021-02-01",
-    "acc": 51.5,
-    "base": 49.3,
-    "edge": 2.1,
-    "skill": 1.2,
-    "acc_strong": 52.1,
-    "share_strong": 24
-   },
-   "rho90_tr": 0.281,
-   "rho90_te": 0.096,
-   "wf90": {
-    "n": 1997,
-    "from": "2021-04-01",
-    "acc": 52.0,
-    "base": 47.1,
-    "edge": 5.0,
-    "skill": -0.7,
-    "acc_strong": 45.0,
-    "share_strong": 46
-   },
-   "pass": false,
-   "short": false
-  },
-  {
-   "key": "spotperp",
-   "group": "micro",
-   "name": "Khối lượng spot so với hợp đồng vĩnh cửu (30 ngày)",
-   "from": "2019-10-12",
-   "now": -2.01625,
-   "rho30_tr": 0.057,
-   "rho30_te": -0.038,
-   "wf30": {
-    "n": 1996,
-    "from": "2021-06-01",
-    "acc": 49.2,
-    "base": 52.2,
-    "edge": -2.9,
-    "skill": -1.9,
-    "acc_strong": 45.7,
-    "share_strong": 12
-   },
-   "rho90_tr": 0.239,
-   "rho90_te": -0.01,
-   "wf90": {
-    "n": 1875,
-    "from": "2021-08-01",
-    "acc": 43.6,
-    "base": 51.9,
-    "edge": -8.3,
-    "skill": -10.2,
-    "acc_strong": 34.3,
-    "share_strong": 53
-   },
-   "pass": false,
-   "short": false
-  },
-  {
-   "key": "cvdgap",
-   "group": "micro",
-   "name": "Lệch pha: mua ròng spot − mua ròng phái sinh",
-   "from": "2019-10-12",
-   "now": -0.00326,
-   "rho30_tr": 0.045,
-   "rho30_te": 0.068,
-   "wf30": {
-    "n": 1996,
-    "from": "2021-06-01",
-    "acc": 50.9,
-    "base": 52.2,
-    "edge": -1.3,
-    "skill": -0.2,
-    "acc_strong": 28.4,
-    "share_strong": 11
-   },
-   "rho90_tr": 0.144,
-   "rho90_te": 0.011,
-   "wf90": {
-    "n": 1875,
-    "from": "2021-08-01",
-    "acc": 51.9,
-    "base": 51.9,
-    "edge": 0.0,
-    "skill": -8.7,
-    "acc_strong": 38.4,
-    "share_strong": 55
-   },
-   "pass": false,
-   "short": false
-  },
-  {
    "key": "dvol",
    "group": "micro",
    "name": "Độ biến động kỳ vọng DVOL",
@@ -1409,34 +1178,27 @@
   },
   "micro": {
    "cols": [
-    "funding",
-    "oi",
-    "oi30",
-    "liq7",
-    "spotnet",
-    "spotperp",
-    "cvdgap",
     "dvol"
    ],
    "wf30": {
-    "n": 686,
-    "from": "2025-01-01",
-    "acc": 45.2,
-    "base": 47.8,
-    "edge": -2.6,
-    "skill": -12.8,
-    "acc_strong": 47.1,
-    "share_strong": 70
+    "n": 1478,
+    "from": "2022-11-01",
+    "acc": 49.6,
+    "base": 42.6,
+    "edge": 7.0,
+    "skill": -3.5,
+    "acc_strong": 41.5,
+    "share_strong": 23
    },
    "wf90": {
-    "n": 567,
-    "from": "2025-03-01",
-    "acc": 38.8,
-    "base": 44.3,
-    "edge": -5.5,
-    "skill": -33.7,
-    "acc_strong": 39.4,
-    "share_strong": 81
+    "n": 1357,
+    "from": "2023-01-01",
+    "acc": 51.4,
+    "base": 40.8,
+    "edge": 10.6,
+    "skill": -14.5,
+    "acc_strong": 42.7,
+    "share_strong": 58
    }
   },
   "chain": {
@@ -1563,7 +1325,10 @@
   "base90": 57.3
  },
  "errors": {
+  "coinalyze": "404 Client Error: Not Found for url: https://api.coinalyze.net/v1/open-interest-history?symbols=BTCUSDT_PERP.A%2CBTCUSDT.6%2CBTCUSDT_PERP.3&interval=daily&from=",
+  "cz_spot": "404 Client Error: Not Found for url: https://api.coinalyze.net/v1/exchanges",
+  "cz_perp": "404 Client Error: Not Found for url: https://api.coinalyze.net/v1/exchanges",
   "coinmetrics_whales": "403 Client Error: Forbidden for url: https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=AdrBalNtv1KCnt&frequency=1d&start_time="
  },
- "runtime_sec": 78
+ "runtime_sec": 58
 }
