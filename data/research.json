@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T03:38:00Z",
+ "updated": "2026-12-23T04:08:11Z",
  "test_from": "2019-01-01",
  "split": "2023-01-01",
  "groups_name": {
@@ -776,7 +776,7 @@
    "key": "funding",
    "group": "micro",
    "name": "Funding (7 ngày)",
-   "from": "2022-11-19",
+   "from": "2022-11-20",
    "now": 4e-05,
    "rho30_tr": null,
    "rho30_te": 0.002,
@@ -787,7 +787,7 @@
     "base": 52.2,
     "edge": 0.0,
     "skill": -1.0,
-    "acc_strong": 50.9,
+    "acc_strong": 50.8,
     "share_strong": 82
    },
    "rho90_tr": null,
@@ -809,10 +809,10 @@
    "key": "oi",
    "group": "micro",
    "name": "Open interest so với giá (mức đòn bẩy)",
-   "from": "2023-05-31",
+   "from": "2023-06-01",
    "now": 0.10988,
    "rho30_tr": null,
-   "rho30_te": -0.147,
+   "rho30_te": -0.148,
    "wf30": {
     "n": 691,
     "from": "2025-01-01",
@@ -820,7 +820,7 @@
     "base": 47.5,
     "edge": -1.6,
     "skill": 1.9,
-    "acc_strong": 49.2,
+    "acc_strong": 48.8,
     "share_strong": 35
    },
    "rho90_tr": null,
@@ -828,12 +828,12 @@
    "wf90": {
     "n": 572,
     "from": "2025-03-01",
-    "acc": 42.3,
+    "acc": 42.1,
     "base": 43.9,
-    "edge": -1.6,
+    "edge": -1.7,
     "skill": 6.8,
-    "acc_strong": 45.9,
-    "share_strong": 70
+    "acc_strong": 46.2,
+    "share_strong": 69
    },
    "pass": false,
    "short": true
@@ -842,7 +842,7 @@
    "key": "oi30",
    "group": "micro",
    "name": "Open interest thay đổi 30 ngày",
-   "from": "2022-12-13",
+   "from": "2022-12-14",
    "now": 0.09114,
    "rho30_tr": null,
    "rho30_te": 0.026,
@@ -854,7 +854,7 @@
     "edge": -1.1,
     "skill": -3.0,
     "acc_strong": 50.3,
-    "share_strong": 52
+    "share_strong": 51
    },
    "rho90_tr": null,
    "rho90_te": -0.115,
@@ -865,8 +865,8 @@
     "base": 45.2,
     "edge": 0.0,
     "skill": 0.9,
-    "acc_strong": 46.0,
-    "share_strong": 85
+    "acc_strong": 46.1,
+    "share_strong": 84
    },
    "pass": false,
    "short": true
@@ -875,18 +875,18 @@
    "key": "liq7",
    "group": "micro",
    "name": "Thanh lý 7 ngày: short so với long",
-   "from": "2022-11-11",
+   "from": "2022-11-12",
    "now": -0.00063,
    "rho30_tr": null,
    "rho30_te": 0.141,
    "wf30": {
     "n": 875,
     "from": "2024-07-01",
-    "acc": 52.9,
+    "acc": 52.8,
     "base": 52.2,
-    "edge": 0.7,
-    "skill": 0.9,
-    "acc_strong": 51.0,
+    "edge": 0.6,
+    "skill": 0.8,
+    "acc_strong": 50.7,
     "share_strong": 57
    },
    "rho90_tr": null,
@@ -894,9 +894,9 @@
    "wf90": {
     "n": 753,
     "from": "2024-09-01",
-    "acc": 46.6,
+    "acc": 46.7,
     "base": 47.4,
-    "edge": -0.8,
+    "edge": -0.7,
     "skill": -3.0,
     "acc_strong": 45.4,
     "share_strong": 92
@@ -1422,11 +1422,11 @@
    "wf30": {
     "n": 691,
     "from": "2025-01-01",
-    "acc": 44.4,
+    "acc": 44.7,
     "base": 47.5,
-    "edge": -3.0,
-    "skill": -14.0,
-    "acc_strong": 45.9,
+    "edge": -2.7,
+    "skill": -14.3,
+    "acc_strong": 45.6,
     "share_strong": 70
    },
    "wf90": {
@@ -1436,7 +1436,7 @@
     "base": 43.9,
     "edge": -4.5,
     "skill": -33.1,
-    "acc_strong": 39.3,
+    "acc_strong": 39.4,
     "share_strong": 80
    }
   },
@@ -1570,5 +1570,5 @@
  "errors": {
   "coinmetrics_whales": "403 Client Error: Forbidden for url: https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=AdrBalNtv1KCnt&frequency=1d&start_time="
  },
- "runtime_sec": 67
+ "runtime_sec": 97
 }
